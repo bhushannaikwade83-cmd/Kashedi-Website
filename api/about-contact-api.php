@@ -1,0 +1,213 @@
+<?php
+// About & Contact API - Database driven content management
+require_once __DIR__ . '/config.php';
+
+header('Content-Type: application/json');
+
+$action = $_GET['action'] ?? 'list';
+$method = $_SERVER['REQUEST_METHOD'];
+
+try {
+  $db = Database::getInstance()->getConnection();
+
+  // ===== ABOUT ENDPOINTS =====
+
+  if ($action === 'about-list') {
+    // GET: Get about page content (settings + blocks + people)
+    $settings = $db->query("SELECT heading, intro FROM about_settings LIMIT 1")->fetch_assoc();
+
+    $blocks = [];
+    $blockResult = $db->query("SELECT block_id, kicker, title, text FROM about_blocks ORDER BY display_order ASC");
+    while ($block = $blockResult->fetch_assoc()) {
+      $blocks[] = $block;
+    }
+
+    $people = [];
+    $peopleResult = $db->query("SELECT person_id as id, name, role, bio, photo FROM about_people ORDER BY display_order ASC");
+    while ($person = $peopleResult->fetch_assoc()) {
+      $people[] = $person;
+    }
+
+    sendResponse([
+      'success' => true,
+      'data' => [
+        'heading' => $settings['heading'] ?? 'About 3S Landcraft',
+        'intro' => $settings['intro'] ?? '',
+        'blocks' => $blocks,
+        'people' => $people
+      ]
+    ]);
+  }
+
+  if ($action === 'about-update-settings') {
+    // POST: Update about heading and intro
+    $data = json_decode(file_get_contents('php://input'), true);
+
+    $heading = $data['heading'] ?? '';
+    $intro = $data['intro'] ?? '';
+
+    $stmt = $db->prepare("UPDATE about_settings SET heading = ?, intro = ? LIMIT 1");
+    $stmt->bind_param("ss", $heading, $intro);
+
+    if (!$stmt->execute()) {
+      throw new Exception("Failed to update settings: " . $stmt->error);
+    }
+
+    sendResponse(['success' => true, 'message' => 'Settings updated']);
+  }
+
+  if ($action === 'about-add-block') {
+    // POST: Add new about block
+    $data = json_decode(file_get_contents('php://input'), true);
+
+    $blockId = 'block-' . time() . rand(1000, 9999);
+    $kicker = $data['kicker'] ?? '';
+    $title = $data['title'] ?? '';
+    $text = $data['text'] ?? '';
+
+    $stmt = $db->prepare("INSERT INTO about_blocks (block_id, kicker, title, text, display_order) VALUES (?, ?, ?, ?, (SELECT MAX(display_order) + 1 FROM about_blocks b2))");
+    $stmt->bind_param("ssss", $blockId, $kicker, $title, $text);
+
+    if (!$stmt->execute()) {
+      throw new Exception("Failed to add block: " . $stmt->error);
+    }
+
+    sendResponse(['success' => true, 'id' => $blockId]);
+  }
+
+  if ($action === 'about-update-block') {
+    // POST: Update about block
+    $data = json_decode(file_get_contents('php://input'), true);
+
+    $blockId = $data['id'] ?? '';
+    $kicker = $data['kicker'] ?? '';
+    $title = $data['title'] ?? '';
+    $text = $data['text'] ?? '';
+
+    $stmt = $db->prepare("UPDATE about_blocks SET kicker = ?, title = ?, text = ? WHERE block_id = ?");
+    $stmt->bind_param("ssss", $kicker, $title, $text, $blockId);
+
+    if (!$stmt->execute()) {
+      throw new Exception("Failed to update block: " . $stmt->error);
+    }
+
+    sendResponse(['success' => true, 'message' => 'Block updated']);
+  }
+
+  if ($action === 'about-delete-block') {
+    // POST: Delete about block
+    $data = json_decode(file_get_contents('php://input'), true);
+    $blockId = $data['id'] ?? '';
+
+    $stmt = $db->prepare("DELETE FROM about_blocks WHERE block_id = ?");
+    $stmt->bind_param("s", $blockId);
+
+    if (!$stmt->execute()) {
+      throw new Exception("Failed to delete block: " . $stmt->error);
+    }
+
+    sendResponse(['success' => true, 'message' => 'Block deleted']);
+  }
+
+  if ($action === 'about-add-person') {
+    // POST: Add team member
+    $data = json_decode(file_get_contents('php://input'), true);
+
+    $personId = 'person-' . time() . rand(1000, 9999);
+    $name = $data['name'] ?? '';
+    $role = $data['role'] ?? '';
+    $bio = $data['bio'] ?? '';
+    $photo = $data['photo'] ?? '';
+
+    $stmt = $db->prepare("INSERT INTO about_people (person_id, name, role, bio, photo, display_order) VALUES (?, ?, ?, ?, ?, (SELECT MAX(display_order) + 1 FROM about_people p2))");
+    $stmt->bind_param("sssss", $personId, $name, $role, $bio, $photo);
+
+    if (!$stmt->execute()) {
+      throw new Exception("Failed to add person: " . $stmt->error);
+    }
+
+    sendResponse(['success' => true, 'id' => $personId]);
+  }
+
+  if ($action === 'about-update-person') {
+    // POST: Update team member
+    $data = json_decode(file_get_contents('php://input'), true);
+
+    $personId = $data['id'] ?? '';
+    $name = $data['name'] ?? '';
+    $role = $data['role'] ?? '';
+    $bio = $data['bio'] ?? '';
+    $photo = $data['photo'] ?? '';
+
+    $stmt = $db->prepare("UPDATE about_people SET name = ?, role = ?, bio = ?, photo = ? WHERE person_id = ?");
+    $stmt->bind_param("sssss", $name, $role, $bio, $photo, $personId);
+
+    if (!$stmt->execute()) {
+      throw new Exception("Failed to update person: " . $stmt->error);
+    }
+
+    sendResponse(['success' => true, 'message' => 'Person updated']);
+  }
+
+  if ($action === 'about-delete-person') {
+    // POST: Delete team member
+    $data = json_decode(file_get_contents('php://input'), true);
+    $personId = $data['id'] ?? '';
+
+    $stmt = $db->prepare("DELETE FROM about_people WHERE person_id = ?");
+    $stmt->bind_param("s", $personId);
+
+    if (!$stmt->execute()) {
+      throw new Exception("Failed to delete person: " . $stmt->error);
+    }
+
+    sendResponse(['success' => true, 'message' => 'Person deleted']);
+  }
+
+  // ===== CONTACT ENDPOINTS =====
+
+  if ($action === 'contact-list') {
+    // GET: Get contact page content
+    $contact = $db->query("SELECT heading, intro, phone, whatsapp, email, address, hours FROM contact_settings LIMIT 1")->fetch_assoc();
+
+    sendResponse([
+      'success' => true,
+      'data' => [
+        'heading' => $contact['heading'] ?? 'Enquire',
+        'intro' => $contact['intro'] ?? '',
+        'phone' => $contact['phone'] ?? '',
+        'whatsapp' => $contact['whatsapp'] ?? '',
+        'email' => $contact['email'] ?? '',
+        'address' => $contact['address'] ?? '',
+        'hours' => $contact['hours'] ?? ''
+      ]
+    ]);
+  }
+
+  if ($action === 'contact-update') {
+    // POST: Update contact settings
+    $data = json_decode(file_get_contents('php://input'), true);
+
+    $heading = $data['heading'] ?? '';
+    $intro = $data['intro'] ?? '';
+    $phone = $data['phone'] ?? '';
+    $whatsapp = $data['whatsapp'] ?? '';
+    $email = $data['email'] ?? '';
+    $address = $data['address'] ?? '';
+    $hours = $data['hours'] ?? '';
+
+    $stmt = $db->prepare("UPDATE contact_settings SET heading = ?, intro = ?, phone = ?, whatsapp = ?, email = ?, address = ?, hours = ? LIMIT 1");
+    $stmt->bind_param("sssssss", $heading, $intro, $phone, $whatsapp, $email, $address, $hours);
+
+    if (!$stmt->execute()) {
+      throw new Exception("Failed to update contact: " . $stmt->error);
+    }
+
+    sendResponse(['success' => true, 'message' => 'Contact updated']);
+  }
+
+  sendResponse(['error' => 'Unknown action: ' . $action], 400);
+
+} catch (Exception $e) {
+  sendResponse(['error' => $e->getMessage()], 500);
+}
