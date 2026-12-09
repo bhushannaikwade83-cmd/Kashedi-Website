@@ -289,10 +289,10 @@ export default function ProgressPage() {
             {open.photos.length > 1 && (
               <>
                 <button className="pg-lightbox-prev" aria-label="Previous" onClick={() => move(-1)}>
-                  <Icon name="chevron-left" size={24} />
+                  <Icon name="chevronLeft" size={24} />
                 </button>
                 <button className="pg-lightbox-next" aria-label="Next" onClick={() => move(1)}>
-                  <Icon name="chevron-right" size={24} />
+                  <Icon name="chevronRight" size={24} />
                 </button>
                 <div className="pg-lightbox-counter">
                   {open.index + 1} / {open.photos.length}
