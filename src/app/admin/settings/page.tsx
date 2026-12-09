@@ -6,7 +6,7 @@ import { Icon } from "@/components/fx/Icon";
 import { PageHeader, useToast } from "@/components/admin/AdminUI";
 
 const defaults = {
-  siteName: "3S Landcraft",
+  siteName: "3S Landkraft LLP",
   adminEmail: "admin@3slandcraft.com",
   contactPhone: "+91-9876543210",
   maintenanceMode: false,

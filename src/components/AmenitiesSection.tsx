@@ -138,7 +138,7 @@ export default function AmenitiesSection() {
                   <div className="am-photo-wash" />
                   <div className="am-photo-frame" />
                   <div className="am-topline">
-                    <span>3 S Landcraft</span>
+                    <span>3S Landkraft LLP</span>
                     <span>Indicative view</span>
                   </div>
                   <div className="am-caption">

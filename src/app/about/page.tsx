@@ -5,7 +5,7 @@ import AboutPage from "@/components/pages/AboutPage";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "About 3S Landcraft and the team behind the Kashedi mountain retreat.",
+  description: "About 3S Landkraft LLP and the team behind the Kashedi mountain retreat.",
 };
 
 export default function Page() {

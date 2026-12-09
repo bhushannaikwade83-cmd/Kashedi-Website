@@ -3,7 +3,7 @@
 // specifications or completion dates — see SKILL brief §48.
 
 export const projectData = {
-  name: "3S Landcraft",
+  name: "3S Landkraft LLP",
   development: "A mountain retreat above the Kashedi Ghat",
   location: "Kashedi, Sahyadri Range, Maharashtra",
   manifesto: ["Where the mountain", "becomes your address."],
@@ -11,7 +11,7 @@ export const projectData = {
     kicker: "The Project",
     headline: "Built above the clouds, not beside them.",
     body:
-      "3S Landcraft is a proposed mountaintop retreat set above the Kashedi Ghat, where the " +
+      "3S Landkraft LLP is a proposed mountaintop retreat set above the Kashedi Ghat, where the " +
       "Sahyadri range meets the Mumbai–Goa highway. The plan treats the summit itself as the " +
       "architecture's starting point — every structure follows the terrain it stands on.",
   },

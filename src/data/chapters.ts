@@ -35,7 +35,7 @@ export const chapters: Chapter[] = [
   {
     id: "clouds",
     title: "Clouds",
-    kicker: "3S Landcraft",
+    kicker: "3S Landkraft LLP",
     headline: "Kashedi, Maharashtra",
     body: "",
     start: 0,
@@ -145,7 +145,7 @@ export const chapters: Chapter[] = [
   {
     id: "final-hero",
     title: "Final Hero",
-    kicker: "3S Landcraft",
+    kicker: "3S Landkraft LLP",
     headline: "Where the mountain becomes the address.",
     body: "",
     start: 0.946,

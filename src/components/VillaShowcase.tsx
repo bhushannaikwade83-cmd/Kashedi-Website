@@ -128,7 +128,7 @@ function VillaCard({ villa, index, onOpen }: { villa: Villa; index: number; onOp
         </div>
 
         <div className="vl-body">
-          <p className="vl-kicker">3 S Landcraft · Residence {number}</p>
+          <p className="vl-kicker">3S Landkraft LLP · Residence {number}</p>
           <h3>
             <SplitText text={name} />
           </h3>

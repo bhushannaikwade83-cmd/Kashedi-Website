@@ -69,9 +69,9 @@ export default function AdminLoginPage() {
     <div className="adm-login">
       <div className="adm-login-art" style={{ backgroundImage: "url(/cta-bg.png)" }}>
         <Link href="/" className="adm-brand" style={{ border: 0, padding: 0, height: "auto" }}>
-          <span className="adm-brand-mark">3S</span>
+          <span className="adm-brand-mark"><img src="/brand/logo.png" alt="" className="w-full h-full object-contain" /></span>
           <span className="adm-brand-text">
-            <b>3S Landcraft</b>
+            <b>3S Landkraft LLP</b>
             <small>Admin panel</small>
           </span>
         </Link>

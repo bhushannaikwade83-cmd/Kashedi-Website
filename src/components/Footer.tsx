@@ -341,7 +341,7 @@ export default function Footer() {
           <div className="grid md:grid-cols-4 gap-12 mb-[8vh]">
             {/* Brand Section */}
             <div className="footer-section">
-              <div className="footer-brand">3S Landcraft</div>
+              <img src="/brand/logo.png" alt="3S Landkraft LLP" className="h-[88px] w-auto mb-4" />
               <p className="footer-description">
                 A mountain retreat above the Kashedi Ghat, Sahyadri range, Maharashtra.
               </p>
@@ -413,7 +413,7 @@ export default function Footer() {
           {/* Footer Bottom */}
           <div className="footer-bottom">
             <p>
-              © {year} 3S Landcraft. Conceptual visualization — not final architectural or legal documentation.
+              © {year} 3S Landkraft LLP. Conceptual visualization — not final architectural or legal documentation.
             </p>
           </div>
         </div>

@@ -6,7 +6,7 @@ import KashediMasterplan from "@/components/KashediMasterplan";
 
 export const metadata: Metadata = {
   title: "Interactive Masterplan",
-  description: "Explore the conceptual plot layout for 3S Landcraft, Kashedi.",
+  description: "Explore the conceptual plot layout for 3S Landkraft LLP, Kashedi.",
 };
 
 export default function MasterplanInteractivePage() {

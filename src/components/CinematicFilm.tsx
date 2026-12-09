@@ -104,9 +104,9 @@ export default function CinematicFilm() {
 
   if (checkedMotion && reducedMotion) {
     return (
-      <section aria-label="3S Landcraft — cinematic introduction" className="relative bg-bg">
+      <section aria-label="3S Landkraft LLP — cinematic introduction" className="relative bg-bg">
         <div className="section text-center py-[18vh]">
-          <p className="kicker mb-6">3S Landcraft</p>
+          <p className="kicker mb-6">3S Landkraft LLP</p>
           <h1 className="text-[clamp(32px,6vw,72px)] max-w-[16ch] mx-auto">
             Kashedi, Maharashtra
           </h1>
@@ -133,7 +133,7 @@ export default function CinematicFilm() {
     <section
       ref={trackRef}
       id="film"
-      aria-label="3S Landcraft — cinematic introduction"
+      aria-label="3S Landkraft LLP — cinematic introduction"
       className="relative bg-bg"
       style={{ height: `${TOTAL_TRACK_VH}vh` }}
     >

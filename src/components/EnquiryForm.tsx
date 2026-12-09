@@ -50,7 +50,7 @@ export default function EnquiryForm() {
       <div className="text-center py-[6vh]">
         <p className="kicker mb-4">Thank you</p>
         <h3 className="text-2xl mb-3">Your enquiry has been received.</h3>
-        <p className="lead mx-auto">The 3S Landcraft team will be in touch.</p>
+        <p className="lead mx-auto">The 3S Landkraft LLP team will be in touch.</p>
       </div>
     );
   }

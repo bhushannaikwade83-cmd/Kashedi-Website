@@ -38,11 +38,11 @@ async function proxyRequest(request: Request) {
       return Response.json({
         success: true,
         data: {
-          heading: "About 3S Landcraft",
+          heading: "About 3S Landkraft LLP",
           intro: "Company story, philosophy and leadership details will be published here as they are confirmed by the project team.",
           blocks: [
-            { block_id: "dev-approach", kicker: "Philosophy", title: "Development approach", text: "To be supplied by 3S Landcraft: the company's approach to development, quality and its commitment to the Kashedi site." },
-            { block_id: "kashedi-vision", kicker: "Vision", title: "Why Kashedi", text: "To be supplied by 3S Landcraft: the vision for the site and what it means for the surrounding landscape and community." },
+            { block_id: "dev-approach", kicker: "Philosophy", title: "Development approach", text: "To be supplied by 3S Landkraft LLP: the company's approach to development, quality and its commitment to the Kashedi site." },
+            { block_id: "kashedi-vision", kicker: "Vision", title: "Why Kashedi", text: "To be supplied by 3S Landkraft LLP: the vision for the site and what it means for the surrounding landscape and community." },
           ],
           people: [],
         },
@@ -54,7 +54,7 @@ async function proxyRequest(request: Request) {
         success: true,
         data: {
           heading: "Enquire",
-          intro: "Share a few details and the 3S Landcraft team will follow up.",
+          intro: "Share a few details and the 3S Landkraft LLP team will follow up.",
           phone: "",
           whatsapp: "",
           email: "",

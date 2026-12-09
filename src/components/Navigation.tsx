@@ -320,16 +320,10 @@ export default function Navigation({
         {/* Logo */}
         <Link
           href="/"
-          className="text-[14px] font-serif font-bold tracking-[0.35em] uppercase shrink-0 transition-all duration-400 hover:scale-105"
-          style={{
-            background: 'linear-gradient(135deg, #d4b896 0%, #b8905a 50%, #4a5d43 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text',
-            display: 'inline-block'
-          }}
+          className="shrink-0 flex items-center transition-all duration-400 hover:scale-105"
+          aria-label="3S Landkraft LLP home"
         >
-          3S Landcraft
+          <img src="/brand/logo.png" alt="3S Landkraft LLP" className="h-[52px] w-auto" />
         </Link>
 
         {/* Desktop Navigation */}

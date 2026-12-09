@@ -5,7 +5,7 @@ import ContactPage from "@/components/pages/ContactPage";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Enquire about 3S Landcraft, the Kashedi mountain retreat.",
+  description: "Enquire about 3S Landkraft LLP, the Kashedi mountain retreat.",
 };
 
 export default function Page() {

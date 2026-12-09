@@ -142,7 +142,7 @@ export default function ProgressPage() {
   return (
     <div className="pg">
       <PageHero
-        kicker="3S Landcraft"
+        kicker="3S Landkraft LLP"
         title={settings.heading}
         lead={settings.intro}
         image="/img/clouds.jpg"

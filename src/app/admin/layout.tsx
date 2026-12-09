@@ -96,9 +96,9 @@ export default function AdminLayout({
 
         <aside className="adm-side">
           <Link href="/" className="adm-brand" aria-label="Back to the website">
-            <span className="adm-brand-mark">3S</span>
+            <span className="adm-brand-mark"><img src="/brand/logo.png" alt="" className="w-full h-full object-contain" /></span>
             <span className="adm-brand-text">
-              <b>3S Landcraft</b>
+              <b>3S Landkraft LLP</b>
               <small>Admin panel</small>
             </span>
           </Link>

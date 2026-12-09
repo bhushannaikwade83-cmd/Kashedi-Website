@@ -65,19 +65,19 @@ export const defaultContent: SiteContent = {
     ],
   },
   about: {
-    heading: "About 3S Landcraft",
+    heading: "About 3S Landkraft LLP",
     intro:
       "Company story, philosophy and leadership details will be published here as they are confirmed by the project team.",
     blocks: [
       {
         kicker: "Philosophy",
         title: "Development approach",
-        text: "To be supplied by 3S Landcraft: the company's approach to development, quality and its commitment to the Kashedi site.",
+        text: "To be supplied by 3S Landkraft LLP: the company's approach to development, quality and its commitment to the Kashedi site.",
       },
       {
         kicker: "Vision",
         title: "Why Kashedi",
-        text: "To be supplied by 3S Landcraft: the vision for the site and what it means for the surrounding landscape and community.",
+        text: "To be supplied by 3S Landkraft LLP: the vision for the site and what it means for the surrounding landscape and community.",
       },
     ],
     // the placeholder photo file was never added to the project, so start without one
@@ -85,7 +85,7 @@ export const defaultContent: SiteContent = {
   },
   contact: {
     heading: "Enquire",
-    intro: "Share a few details and the 3S Landcraft team will follow up.",
+    intro: "Share a few details and the 3S Landkraft LLP team will follow up.",
     phone: "",
     whatsapp: "",
     email: "",

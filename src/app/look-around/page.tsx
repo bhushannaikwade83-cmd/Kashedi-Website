@@ -6,7 +6,7 @@ import { LookAroundHub, type LookAroundCard } from "./LookAroundHub";
 
 export const metadata: Metadata = {
   title: "Look Around",
-  description: "Explore 3S Landcraft from four vantage points around the site.",
+  description: "Explore 3S Landkraft LLP from four vantage points around the site.",
 };
 
 // Fetch locations from PHP API at build time

@@ -34,7 +34,7 @@ function placeholderChapters(name: string): Chapter[] {
     {
       id: "balcony",
       title: "The Balcony View",
-      kicker: "3S Landcraft",
+      kicker: "3S Landkraft LLP",
       headline: name,
       body: "Seen from the villa balcony, across the valley.",
       start: 0,
@@ -81,7 +81,7 @@ export const lookAroundLocations: LookAroundLocation[] = [
       {
         id: "balcony",
         title: "The Balcony View",
-        kicker: "3S Landcraft",
+        kicker: "3S Landkraft LLP",
         headline: "Pratapgad Fort",
         body: "Seen from the villa balcony, across the valley.",
         start: 0,

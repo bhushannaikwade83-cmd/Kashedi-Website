@@ -8,8 +8,8 @@ import "@/components/fx/showcase.css";
 import "@/components/fx/pages.css";
 
 const rows = [
-  { ...projectData.origin, image: "/img/hero.jpg", alt: "3S Landcraft — mountaintop site", note: projectData.acreageNote },
-  { ...projectData.philosophy, image: "/img/villa-ridge.jpg", alt: "3S Landcraft — architectural approach", note: "" },
+  { ...projectData.origin, image: "/img/hero.jpg", alt: "3S Landkraft LLP — mountaintop site", note: projectData.acreageNote },
+  { ...projectData.philosophy, image: "/img/villa-ridge.jpg", alt: "3S Landkraft LLP — architectural approach", note: "" },
 ];
 
 export default function ProjectSection() {
