@@ -169,11 +169,11 @@ export default function KashediMasterplan() {
 
       {active && (
         <div
-          className="absolute inset-0 z-30 flex items-center justify-center bg-black/70 p-6"
+          className="fixed md:absolute inset-0 z-50 md:z-30 flex items-center justify-center bg-black/70 p-4 md:p-6 overflow-y-auto"
           onClick={() => setActive(null)}
         >
           <div
-            className="w-full max-w-sm rounded-lg bg-[#121212] border border-bronze/30 p-6 relative"
+            className="w-full max-w-sm my-auto rounded-lg bg-[#121212] border border-bronze/30 p-6 relative"
             onClick={(e) => e.stopPropagation()}
           >
             <button

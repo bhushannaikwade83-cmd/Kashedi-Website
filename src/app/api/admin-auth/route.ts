@@ -23,19 +23,9 @@ async function proxyRequest(request: Request) {
     }
 
     const response = await fetch(url, fetchOptions);
-
-    if (!response.ok) {
-      throw new Error(`API returned status ${response.status}`);
-    }
-
     const text = await response.text();
-
-    if (!text) {
-      throw new Error("Empty response from API");
-    }
-
     const data = JSON.parse(text);
-    return Response.json(data, { status: 200 });
+    return Response.json(data, { status: response.status });
   } catch (error) {
     console.error("Auth API Error:", error);
 
@@ -45,7 +35,7 @@ async function proxyRequest(request: Request) {
         const data = JSON.parse(bodyText) as { username: string; password: string };
 
         // Test credentials for development
-        if (data.username === "admin@gmail.com" && data.password === "admin@123") {
+        if (data.username === "admin@gmail.com" && data.password === "admin@1234") {
           return Response.json({
             success: true,
             token: "dev-token-" + Math.random().toString(36).substring(7),
@@ -68,7 +58,7 @@ async function proxyRequest(request: Request) {
       }
     }
 
-    return Response.json({ error: "Failed to authenticate", success: false }, { status: 500 });
+    return Response.json({ error: "Authentication service unavailable", success: false }, { status: 502 });
   }
 }
 
