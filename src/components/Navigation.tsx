@@ -208,7 +208,6 @@ export default function Navigation({
         }
 
         .hamburger {
-          display: flex;
           flex-direction: column;
           gap: 6px;
           cursor: pointer;
@@ -323,7 +322,7 @@ export default function Navigation({
           className="shrink-0 flex items-center transition-all duration-400 hover:scale-105"
           aria-label="3S Landkraft LLP home"
         >
-          <img src="/brand/logo.png" alt="3S Landkraft LLP" className="h-[52px] w-auto" />
+          <img src="/brand/logo.png" alt="3S Landkraft LLP" className="h-[104px] w-auto" />
         </Link>
 
         {/* Desktop Navigation */}
@@ -351,7 +350,7 @@ export default function Navigation({
           <button
             aria-label="Toggle menu"
             aria-expanded={open}
-            className={`hamburger xl:hidden ${open ? 'active' : ''}`}
+            className={`hamburger flex xl:hidden ${open ? 'active' : ''}`}
             onClick={() => setOpen((o) => !o)}
           >
             <span />

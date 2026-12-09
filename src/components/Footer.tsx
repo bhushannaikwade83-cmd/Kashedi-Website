@@ -341,7 +341,7 @@ export default function Footer() {
           <div className="grid md:grid-cols-4 gap-12 mb-[8vh]">
             {/* Brand Section */}
             <div className="footer-section">
-              <img src="/brand/logo.png" alt="3S Landkraft LLP" className="h-[88px] w-auto mb-4" />
+              <img src="/brand/logo.png" alt="3S Landkraft LLP" className="h-[176px] w-auto mb-4" />
               <p className="footer-description">
                 A mountain retreat above the Kashedi Ghat, Sahyadri range, Maharashtra.
               </p>
