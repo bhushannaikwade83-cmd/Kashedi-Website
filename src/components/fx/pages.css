@@ -955,7 +955,7 @@
   font-size: clamp(110px, 16vw, 260px);
   font-style: italic;
   line-height: 1;
-  -webkit-text-stroke: 1px rgba(243, 239, 231, 0.08);
+  -webkit-text-stroke: 1.5px rgba(212, 175, 110, 0.6);
   pointer-events: none;
 }
 
