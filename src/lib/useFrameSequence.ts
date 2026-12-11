@@ -9,6 +9,8 @@ type Frame =
 
 type Manifest = { count: number; pattern: string };
 
+const READY_AFTER = 24;
+
 /**
  * Decode a WebP blob into something ctx.drawImage can use.
  * createImageBitmap is the fast, off-main-thread path — but it can throw
@@ -87,7 +89,22 @@ export function useFrameSequence(basePath: string | null) {
       countRef.current = m.count;
       blobs.current = new Array(m.count).fill(null);
 
+      const headCount = Math.min(READY_AFTER, m.count);
       let loaded = 0;
+      let headLoaded = 0;
+      let started = false;
+      const start = async () => {
+        if (blobs.current[0]) {
+          try {
+            const f = await decodeBlob(blobs.current[0]);
+            if (!alive) return releaseFrame(f);
+            frames.current.set(0, f);
+          } catch {
+            /* first frame will be retried by the draw loop */
+          }
+        }
+        if (alive) setReady(true);
+      };
       await Promise.all(
         Array.from({ length: m.count }, async (_, i) => {
           try {
@@ -97,21 +114,16 @@ export function useFrameSequence(basePath: string | null) {
             /* refetched implicitly on next visit */
           } finally {
             loaded += 1;
+            if (i < headCount) headLoaded += 1;
             if (alive) setLoadProgress(loaded / m.count);
+            if (alive && !started && headLoaded === headCount) {
+              started = true;
+              void start();
+            }
           }
         })
       );
-      if (!alive) return;
-      if (blobs.current[0]) {
-        try {
-          const f = await decodeBlob(blobs.current[0]);
-          if (!alive) return releaseFrame(f);
-          frames.current.set(0, f);
-        } catch {
-          /* first frame will be retried by the draw loop */
-        }
-      }
-      setReady(true);
+      if (alive && !started) void start();
     })();
     return () => {
       alive = false;

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { lookAroundLocations } from "@/data/lookAround";
 
-const BASE_URL = "https://3slandcraft.example.com"; // update once the real domain is live
+const BASE_URL = "https://3slandkraftllp.co.in";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [

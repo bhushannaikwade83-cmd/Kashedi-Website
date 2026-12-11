@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE_URL = "https://3slandcraft.example.com"; // update once the real domain is live
+const BASE_URL = "https://3slandkraftllp.co.in";
 
 export default function robots(): MetadataRoute.Robots {
   return {
