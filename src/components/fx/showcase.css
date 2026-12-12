@@ -95,7 +95,7 @@
   height: 46px;
   border: 1px solid rgba(184, 144, 90, 0.45);
   border-radius: 50%;
-  background: rgba(10, 10, 11, 0.5);
+  background: rgba(7, 12, 29, 0.5);
   color: var(--ink);
   cursor: pointer;
   backdrop-filter: blur(8px);
@@ -199,7 +199,7 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(10, 10, 11, 0.5), transparent 30%, transparent 55%, rgba(10, 10, 11, 0.9));
+  background: linear-gradient(180deg, rgba(7, 12, 29, 0.5), transparent 30%, transparent 55%, rgba(7, 12, 29, 0.9));
 }
 
 .am-photo-frame {
@@ -792,7 +792,7 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(10, 10, 11, 0.45), transparent 32%, transparent 62%, rgba(10, 10, 11, 0.7));
+  background: linear-gradient(180deg, rgba(7, 12, 29, 0.45), transparent 32%, transparent 62%, rgba(7, 12, 29, 0.7));
 }
 
 .vl-empty-photo {
@@ -818,7 +818,7 @@
   padding: 8px 14px;
   border: 1px solid rgba(184, 144, 90, 0.45);
   border-radius: 999px;
-  background: rgba(10, 10, 11, 0.6);
+  background: rgba(7, 12, 29, 0.6);
   backdrop-filter: blur(10px);
   color: var(--ink);
   font-family: var(--font-sans), sans-serif;
@@ -1081,7 +1081,7 @@
   display: grid;
   place-items: center;
   padding: 5vw;
-  background: rgba(5, 5, 6, 0.92);
+  background: rgba(3, 6, 15, 0.92);
   backdrop-filter: blur(14px);
   animation: vl-fade 0.35s ease both;
 }

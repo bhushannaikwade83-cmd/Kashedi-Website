@@ -1,8 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useReveal } from "@/lib/useReveal";
-import { galleryData } from "@/data/gallery";
+import { galleryData, type GalleryImage } from "@/data/gallery";
 
 const SPAN: Record<string, string> = {
   wide: "col-span-12 sm:col-span-7 aspect-[16/10]",
@@ -12,6 +13,22 @@ const SPAN: Record<string, string> = {
 
 export default function GallerySection() {
   const root = useReveal<HTMLElement>();
+  // Images added in the admin panel replace the built-in set; the built-in set is the fallback.
+  const [images, setImages] = useState<GalleryImage[]>(galleryData);
+  const [fromServer, setFromServer] = useState(false);
+
+  useEffect(() => {
+    fetch(`/api/admin-content?action=gallery-list&t=${Date.now()}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+          setImages(data.data);
+          setFromServer(true);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <>
       <style>{`
@@ -132,8 +149,8 @@ export default function GallerySection() {
           position: absolute;
           inset: 0;
           background: linear-gradient(135deg,
-            rgba(10, 10, 11, 0) 0%,
-            rgba(10, 10, 11, 0.3) 100%);
+            rgba(7, 12, 29, 0) 0%,
+            rgba(7, 12, 29, 0.3) 100%);
           opacity: 0;
           transition: opacity 0.5s ease;
           z-index: 3;
@@ -211,7 +228,7 @@ export default function GallerySection() {
         backgroundAttachment: 'fixed',
       }}>
         {/* Dark overlay for text readability */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/70 -z-10" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#03060f]/70 via-[#03060f]/50 to-[#03060f]/70 -z-10" />
 
         {/* Ornate background decorations */}
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-bronze/1 rounded-full blur-3xl -z-10" />
@@ -245,11 +262,11 @@ export default function GallerySection() {
         </div>
 
         <div className="grid grid-cols-12 gap-5 gallery-grid">
-          {galleryData.map((g, idx) => (
+          {images.map((g, idx) => (
             <div
               key={g.id}
               data-reveal
-              className={`gallery-item ${SPAN[g.span]}`}
+              className={`gallery-item ${SPAN[g.span] ?? SPAN.square}${fromServer ? " in" : ""}`}
               style={{ animationDelay: `${idx * 0.1}s` }}
             >
               <div className="gallery-decoration">

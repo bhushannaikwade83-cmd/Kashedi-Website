@@ -17,31 +17,53 @@ export default function SettingsPage() {
   const [settings, setSettings] = useState(defaults);
   const [saved, setSaved] = useState(defaults);
 
-  // Show what was saved on this browser last time.
+  const [saving, setSaving] = useState(false);
+
+  // Load what is saved on the server.
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem("site_settings");
-      if (!stored) return;
-      const merged = { ...defaults, ...JSON.parse(stored) };
-      setSettings(merged);
-      setSaved(merged);
-    } catch {
-      // Unreadable saved settings: keep the defaults.
-    }
+    fetch(`/api/admin-content?action=settings-get&t=${Date.now()}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (!data.success) throw new Error(data.error || "Could not load settings");
+        const d = data.data as Record<string, string>;
+        const merged = {
+          siteName: d.siteName ?? defaults.siteName,
+          adminEmail: d.adminEmail ?? defaults.adminEmail,
+          contactPhone: d.contactPhone ?? defaults.contactPhone,
+          maintenanceMode: d.maintenanceMode === "1",
+        };
+        setSettings(merged);
+        setSaved(merged);
+      })
+      .catch((err) => notify("error", err instanceof Error ? err.message : "Could not load settings"));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const changed = JSON.stringify(settings) !== JSON.stringify(saved);
 
-  const handleSave = () => {
-    localStorage.setItem("site_settings", JSON.stringify(settings));
-    setSaved(settings);
-    notify("success", "Settings saved successfully!");
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const response = await fetch("/api/admin-content?action=settings-save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settings),
+      });
+      const data = await response.json();
+      if (!data.success) throw new Error(data.error || "Failed to save settings");
+      setSaved(settings);
+      notify("success", "Settings saved successfully!");
+    } catch (err) {
+      notify("error", err instanceof Error ? err.message : "Failed to save settings");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <div className="adm-page">
       <PageHeader eyebrow="Office" title="Settings" description="Site name, contact details and maintenance mode.">
-        <button type="button" className="adm-btn is-primary" onClick={handleSave} disabled={!changed}>
+        <button type="button" className="adm-btn is-primary" onClick={handleSave} disabled={!changed || saving}>
           <Icon name="save" size={16} />
           Save settings
         </button>
@@ -111,7 +133,7 @@ export default function SettingsPage() {
           </div>
 
           <div className="adm-form-actions">
-            <button type="button" className="adm-btn is-primary" onClick={handleSave} disabled={!changed}>
+            <button type="button" className="adm-btn is-primary" onClick={handleSave} disabled={!changed || saving}>
               <Icon name="save" size={16} />
               Save settings
             </button>

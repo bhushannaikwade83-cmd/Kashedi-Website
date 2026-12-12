@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import SmoothScroll from "@/components/SmoothScroll";
+import MaintenanceGate from "@/components/MaintenanceGate";
 import "./globals.css";
 
 const title = "3S Landkraft LLP — A Mountain Retreat in Kashedi";
@@ -34,7 +35,9 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
-        <SmoothScroll>{children}</SmoothScroll>
+        <MaintenanceGate>
+          <SmoothScroll>{children}</SmoothScroll>
+        </MaintenanceGate>
       </body>
     </html>
   );

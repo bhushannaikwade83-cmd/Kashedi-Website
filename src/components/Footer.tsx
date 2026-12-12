@@ -144,8 +144,8 @@ export default function Footer() {
 
         footer {
           background: linear-gradient(180deg,
-            rgba(10, 10, 11, 0.5) 0%,
-            rgba(17, 17, 19, 0.8) 100%);
+            rgba(7, 12, 29, 0.5) 0%,
+            rgba(10, 18, 39, 0.8) 100%);
           backdrop-filter: blur(8px);
           animation: slideUpFade 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
         }

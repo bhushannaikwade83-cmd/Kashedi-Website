@@ -41,7 +41,7 @@ export default function AmenitiesAdminPage() {
       try {
         setError(null);
 
-        const amenitiesRes = await fetch("https://api1.digitrixmedia.com/KASHEDI/api/amenities.php");
+        const amenitiesRes = await fetch(`https://api1.digitrixmedia.com/KASHEDI/api/amenities.php?t=${Date.now()}`, { cache: "no-store" });
         if (amenitiesRes.ok) {
           const amenities = await amenitiesRes.json();
           setAmenityOptions(amenities);
@@ -49,7 +49,7 @@ export default function AmenitiesAdminPage() {
           console.error("Amenities fetch failed:", amenitiesRes.status);
         }
 
-        const photosRes = await fetch(PHOTOS_API);
+        const photosRes = await fetch(`${PHOTOS_API}?t=${Date.now()}`, { cache: "no-store" });
         if (photosRes.ok) {
           const photoData = await photosRes.json();
           setPhotos(photoData);
@@ -161,7 +161,7 @@ export default function AmenitiesAdminPage() {
         setSelectedAmenities([]);
         setDescription("");
 
-        const photosRes = await fetch(PHOTOS_API);
+        const photosRes = await fetch(`${PHOTOS_API}?t=${Date.now()}`, { cache: "no-store" });
         if (photosRes.ok) {
           const photoData = await photosRes.json();
           setPhotos(photoData);

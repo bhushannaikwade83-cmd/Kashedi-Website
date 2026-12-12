@@ -102,7 +102,7 @@ export default function MasterplanInteractivePage() {
       </section>
 
       {/* Information Section */}
-      <section className="border-t border-[color:var(--line)] py-[8vh] px-[7vw] bg-black/20">
+      <section className="border-t border-[color:var(--line)] py-[8vh] px-[7vw] bg-[#03060f]/20">
         <div className="max-w-[1560px] mx-auto">
           <div className="grid md:grid-cols-3 gap-12">
             {[
@@ -124,7 +124,7 @@ export default function MasterplanInteractivePage() {
             ].map((item, idx) => (
               <div
                 key={idx}
-                className="text-center p-6 rounded-lg bg-black/30 border border-bronze/20 hover:border-bronze/50 transition-colors"
+                className="text-center p-6 rounded-lg bg-[#03060f]/30 border border-bronze/20 hover:border-bronze/50 transition-colors"
               >
                 <div className="text-4xl mb-4">{item.icon}</div>
                 <h3 className="text-bronze text-lg font-semibold mb-3">{item.title}</h3>

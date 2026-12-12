@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS about_people (
   name VARCHAR(255) NOT NULL,
   role VARCHAR(255),
   bio LONGTEXT,
-  photo VARCHAR(500),
+  photo VARCHAR(500), -- holds a URL; for existing DBs run: ALTER TABLE about_people MODIFY photo TEXT;
   display_order INT DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

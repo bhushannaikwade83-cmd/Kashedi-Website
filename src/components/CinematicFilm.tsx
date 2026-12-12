@@ -144,7 +144,7 @@ export default function CinematicFilm() {
           style={{
             opacity: ready ? 0 : 1,
             background:
-              "radial-gradient(ellipse 90% 70% at 50% 38%, #2a2c30 0%, #17181a 45%, #0a0a0b 100%)",
+              "radial-gradient(ellipse 90% 70% at 50% 38%, #1a2545 0%, #0a1227 45%, #070c1d 100%)",
           }}
         />
         <canvas

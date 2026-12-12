@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/fx/Icon";
 import { CountUp } from "@/components/fx/Motion";
-import { PageHeader } from "@/components/admin/AdminUI";
+import { ErrorBanner, PageHeader, useToast } from "@/components/admin/AdminUI";
 import { trackPointer } from "@/lib/pointerFx";
 
 interface Enquiry {
@@ -33,31 +33,47 @@ const formatDate = (value: string) => {
 };
 
 export default function EnquiriesPage() {
-  const [enquiries, setEnquiries] = useState<Enquiry[]>([
-    {
-      id: "1",
-      name: "Rajesh Kumar",
-      email: "rajesh@example.com",
-      phone: "+91-9876543210",
-      message: "Interested in villa plots. Need more details.",
-      date: "2026-12-04",
-      status: "new",
-    },
-    {
-      id: "2",
-      name: "Priya Sharma",
-      email: "priya@example.com",
-      phone: "+91-9876543211",
-      message: "Want to visit the site.",
-      date: "2026-12-03",
-      status: "contacted",
-    },
-  ]);
+  const notify = useToast();
+  const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadEnquiries = async () => {
+    try {
+      const response = await fetch("/api/admin-content?action=enquiry-list", { cache: "no-store" });
+      const data = await response.json();
+      if (!data.success) throw new Error(data.error || "Failed to load enquiries");
+      setEnquiries(data.data);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load enquiries");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadEnquiries();
+  }, []);
+
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
 
-  const updateStatus = (id: string, status: Enquiry["status"]) => {
+  const updateStatus = async (id: string, status: Enquiry["status"]) => {
+    const previous = enquiries;
     setEnquiries(enquiries.map((e) => (e.id === id ? { ...e, status } : e)));
+    try {
+      const response = await fetch("/api/admin-content?action=enquiry-status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status }),
+      });
+      const data = await response.json();
+      if (!data.success) throw new Error(data.error || "Failed to update status");
+    } catch (err) {
+      setEnquiries(previous);
+      notify("error", err instanceof Error ? err.message : "Failed to update status");
+    }
   };
 
   const countOf = (status: Enquiry["status"]) => enquiries.filter((e) => e.status === status).length;
@@ -88,6 +104,8 @@ export default function EnquiriesPage() {
         title="Enquiries"
         description="Messages from visitors. Mark each one as you follow it up."
       />
+
+      {error && <ErrorBanner message={error} onDismiss={() => setError(null)} />}
 
       <div className="adm-mini-stats adm-stagger">
         {stats.map((stat, index) => (
@@ -142,7 +160,7 @@ export default function EnquiriesPage() {
       {shown.length === 0 ? (
         <div className="adm-empty">
           <Icon name="inbox" size={30} />
-          <p>{enquiries.length === 0 ? "No enquiries yet." : "No enquiries match this view."}</p>
+          <p>{loading ? "Loading enquiries…" : enquiries.length === 0 ? "No enquiries yet." : "No enquiries match this view."}</p>
         </div>
       ) : (
         <div className="adm-list adm-stagger">

@@ -9,6 +9,17 @@ function generateSlug($text) {
   return strtolower(preg_replace('/[^a-z0-9]+/i', '-', trim($text)));
 }
 
+// Resolve a step reference (public step_id like "step-123" or numeric row id) to the numeric row id
+function resolveStepId($db, $ref) {
+  if ($ref === null || $ref === '') return 0;
+  if (is_numeric($ref)) return (int)$ref;
+  $stmt = $db->prepare('SELECT id FROM progress_steps WHERE step_id = ? LIMIT 1');
+  $stmt->bind_param('s', $ref);
+  $stmt->execute();
+  $row = $stmt->get_result()->fetch_assoc();
+  return $row ? (int)$row['id'] : 0;
+}
+
 // GET /progress-api.php?action=list — Get all progress steps
 if ($action === 'list') {
   try {
@@ -24,7 +35,7 @@ if ($action === 'list') {
     while ($row = $result->fetch_assoc()) {
       $step_id = $row['id'];
       $media_query = $db->query("
-        SELECT media_url, media_type, alt_text
+        SELECT id, media_url, media_type, alt_text
         FROM progress_media
         WHERE step_id = $step_id
         ORDER BY display_order ASC
@@ -33,7 +44,9 @@ if ($action === 'list') {
 
       $images = [];
       $videos = [];
+      $mediaItems = [];
       while ($media = $media_query->fetch_assoc()) {
+        $mediaItems[] = ['id' => (int)$media['id'], 'url' => $media['media_url'], 'type' => $media['media_type']];
         if ($media['media_type'] === 'video') {
           $videos[] = $media['media_url'];
         } else {
@@ -49,6 +62,7 @@ if ($action === 'list') {
         'percent' => (int)$row['percent'],
         'photos' => $images,
         'videos' => $videos,
+        'media' => $mediaItems,
       ];
     }
 
@@ -95,7 +109,7 @@ if ($action === 'create') {
     $date = $data['date'] ?? null;
     $note = $db->real_escape_string($data['note'] ?? '');
     $percent = (int)($data['percent'] ?? 0);
-    $step_id = 'step-' . time();
+    $step_id = 'step-' . time() . rand(100, 999);
 
     $date_sql = $date ? "'" . $db->real_escape_string($date) . "'" : 'NULL';
 
@@ -130,19 +144,18 @@ if ($action === 'update') {
     }
 
     $db = Database::getInstance()->getConnection();
-    $id = (int)$data['id'];
-    $title = $db->real_escape_string($data['title'] ?? '');
-    $date = $data['date'] ?? null;
-    $note = $db->real_escape_string($data['note'] ?? '');
+    $id = resolveStepId($db, $data['id']);
+    if (!$id) {
+      sendResponse(['error' => 'Step not found'], 404);
+    }
+    $title = $data['title'] ?? '';
+    $date = !empty($data['date']) ? $data['date'] : null;
+    $note = $data['note'] ?? '';
     $percent = (int)($data['percent'] ?? 0);
 
-    $date_sql = $date ? "'" . $db->real_escape_string($date) . "'" : 'NULL';
-
-    $update = $db->query("
-      UPDATE progress_steps
-      SET title = '$title', date = $date_sql, note = '$note', percent = $percent
-      WHERE step_id = (SELECT step_id FROM progress_steps WHERE id = $id)
-    ");
+    $stmt = $db->prepare('UPDATE progress_steps SET title = ?, date = ?, note = ?, percent = ? WHERE id = ?');
+    $stmt->bind_param('sssii', $title, $date, $note, $percent, $id);
+    $update = $stmt->execute();
 
     if (!$update) {
       sendResponse(['error' => 'Failed to update step'], 500);
@@ -164,8 +177,13 @@ if ($action === 'delete') {
     }
 
     $db = Database::getInstance()->getConnection();
-    $id = (int)$data['id'];
+    $id = resolveStepId($db, $data['id']);
+    if (!$id) {
+      sendResponse(['error' => 'Step not found'], 404);
+    }
 
+    // Remove media rows first so deletion works even without the FK cascade
+    $db->query("DELETE FROM progress_media WHERE step_id = $id");
     $delete = $db->query("DELETE FROM progress_steps WHERE id = $id");
 
     if (!$delete) {
@@ -186,7 +204,11 @@ if ($action === 'upload-media') {
     }
 
     $file = $_FILES['media'];
-    $step_id = (int)$_POST['step_id'];
+    $db = Database::getInstance()->getConnection();
+    $step_id = resolveStepId($db, $_POST['step_id']);
+    if (!$step_id) {
+      sendResponse(['error' => 'Step not found'], 404);
+    }
     $media_type = $_POST['media_type'] ?? 'image';
 
     // Validate file
@@ -202,7 +224,6 @@ if ($action === 'upload-media') {
     }
 
     // Check media count (max 6 per step)
-    $db = Database::getInstance()->getConnection();
     $count_result = $db->query("SELECT COUNT(*) as cnt FROM progress_media WHERE step_id = $step_id");
     $count_row = $count_result->fetch_assoc();
 

@@ -267,7 +267,7 @@ export default function Navigation({
         }
 
         nav.solid {
-          background-color: rgba(10, 10, 11, 0.92) !important;
+          background-color: rgba(7, 12, 29, 0.92) !important;
           background-image: none !important;
         }
 

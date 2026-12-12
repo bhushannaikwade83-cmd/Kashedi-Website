@@ -56,7 +56,7 @@ export default function VillasManagementPage() {
     try {
       setLoading(true);
       setError(null);
-      const response = await fetch(`${API_BASE}`);
+      const response = await fetch(`${API_BASE}?t=${Date.now()}`, { cache: "no-store" });
       const result = await response.json();
 
       if (result.error) {
@@ -169,23 +169,9 @@ export default function VillasManagementPage() {
     }
   };
 
-  const handleRemovePhoto = async (photo: string, idx: number) => {
-    // If editing existing villa and photo is from server (URL), delete from server
-    if (editingId && photo.startsWith("http")) {
-      try {
-        await fetch("https://api1.digitrixmedia.com/KASHEDI/api/delete-photo.php", {
-          method: "DELETE",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            villa_id: editingId,
-            photo_index: idx,
-          }),
-        });
-      } catch (err) {
-        console.error("Photo delete error:", err);
-      }
-    }
-    // Remove from preview
+  const handleRemovePhoto = async (_photo: string, idx: number) => {
+    // Only change the form; the villa's photo list is saved (and replaced) when "Save" is pressed,
+    // so cancelling the form no longer deletes photos from the server.
     setFormData((current) => ({ ...current, photos: current.photos.filter((_, i) => i !== idx) }));
   };
 

@@ -89,7 +89,7 @@ export default function CtaBand({
           content: '';
           position: absolute;
           inset: 0;
-          background: linear-gradient(180deg, rgba(10, 10, 11, 0.3) 0%, rgba(10, 10, 11, 0.15) 50%, rgba(10, 10, 11, 0.3) 100%);
+          background: linear-gradient(180deg, rgba(7, 12, 29, 0.3) 0%, rgba(7, 12, 29, 0.15) 50%, rgba(7, 12, 29, 0.3) 100%);
           z-index: 0;
           pointer-events: none;
         }

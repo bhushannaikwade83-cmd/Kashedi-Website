@@ -27,7 +27,6 @@ const navGroups: Array<{ label: string; items: NavItem[] }> = [
       { href: "/admin/progress", label: "Progress", hint: "Work done so far", icon: "target" },
       { href: "/admin/about", label: "About", hint: "About page content", icon: "users" },
       { href: "/admin/contact", label: "Contact", hint: "Contact information", icon: "phone" },
-      { href: "/admin/pages", label: "Site pages", hint: "Look Around", icon: "book" },
     ],
   },
   {

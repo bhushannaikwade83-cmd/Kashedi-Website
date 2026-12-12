@@ -295,23 +295,26 @@ export default function AdminAboutPage() {
           style={{
             position: "fixed",
             inset: 0,
+            overflowY: "auto",
+            overscrollBehavior: "contain",
             background: "rgba(0,0,0,0.5)",
             display: "flex",
-            alignItems: "center",
+            alignItems: "flex-start",
             justifyContent: "center",
             zIndex: 1000,
+            padding: "5vh 0",
           }}
-          onClick={() => setEditingBlock(null)}
+          data-lenis-prevent onClick={() => setEditingBlock(null)}
         >
           <div
             style={{
-              background: "#0a0a0b",
+              background: "#070c1d",
               padding: 24,
               borderRadius: 12,
               width: "90%",
               maxWidth: 500,
-              maxHeight: "90vh",
-              overflow: "auto",
+              margin: "auto",
+              flexShrink: 0,
             }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -426,23 +429,26 @@ export default function AdminAboutPage() {
           style={{
             position: "fixed",
             inset: 0,
+            overflowY: "auto",
+            overscrollBehavior: "contain",
             background: "rgba(0,0,0,0.5)",
             display: "flex",
-            alignItems: "center",
+            alignItems: "flex-start",
             justifyContent: "center",
             zIndex: 1000,
+            padding: "5vh 0",
           }}
-          onClick={() => setEditingPerson(null)}
+          data-lenis-prevent onClick={() => setEditingPerson(null)}
         >
           <div
             style={{
-              background: "#0a0a0b",
+              background: "#070c1d",
               padding: 24,
               borderRadius: 12,
               width: "90%",
               maxWidth: 500,
-              maxHeight: "90vh",
-              overflow: "auto",
+              margin: "auto",
+              flexShrink: 0,
             }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -512,8 +518,15 @@ export default function AdminAboutPage() {
                     const file = files[0];
                     if (!file) return;
                     try {
-                      const photoUrl = await fileToPhoto(file, 400, 0.8);
-                      setEditingPerson({ ...editingPerson, photo: photoUrl });
+                      const dataUrl = await fileToPhoto(file, 800, 0.85);
+                      const res = await fetch("/api/about-contact?action=about-upload-photo", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ photo: dataUrl }),
+                      });
+                      const result = await res.json();
+                      if (!result.success) throw new Error(result.error || "Upload failed");
+                      setEditingPerson({ ...editingPerson, photo: result.url });
                     } catch (error) {
                       notify("error", error instanceof Error ? error.message : "Could not upload photo");
                     }

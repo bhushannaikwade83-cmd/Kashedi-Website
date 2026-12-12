@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 // Proxy to PHP API during development
 async function proxyRequest(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -7,17 +9,25 @@ async function proxyRequest(request: Request) {
   try {
     const url = `https://api1.digitrixmedia.com/KASHEDI/api/progress-api.php?action=${action}`;
 
-    const fetchOptions: RequestInit = {
-      method,
-      headers: request.headers,
-    };
+    const headers = new Headers();
+    const contentType = request.headers.get("content-type");
+    if (contentType) headers.set("content-type", contentType);
 
+    const fetchOptions: RequestInit = { method, headers, cache: "no-store" };
+
+    // Forward raw bytes so multipart (photo/video) uploads are not corrupted
     if (method !== "GET" && method !== "HEAD") {
-      fetchOptions.body = await request.text();
+      fetchOptions.body = await request.arrayBuffer();
     }
 
     const response = await fetch(url, fetchOptions);
-    const data = await response.json();
+    const text = await response.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      return Response.json({ error: `Server returned an invalid response (${response.status})`, success: false }, { status: 502 });
+    }
 
     return Response.json(data, { status: response.status });
   } catch (error) {

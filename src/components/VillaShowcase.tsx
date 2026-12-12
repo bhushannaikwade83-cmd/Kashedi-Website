@@ -190,7 +190,7 @@ export default function VillaShowcase() {
     const fetchVillas = async () => {
       try {
         setLoading(true);
-        const response = await fetch("https://api1.digitrixmedia.com/KASHEDI/api/villas.php");
+        const response = await fetch(`https://api1.digitrixmedia.com/KASHEDI/api/villas.php?t=${Date.now()}`, { cache: "no-store" });
 
         if (!response.ok) {
           throw new Error("Failed to fetch villas");

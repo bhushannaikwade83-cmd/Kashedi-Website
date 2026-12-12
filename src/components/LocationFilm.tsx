@@ -188,7 +188,7 @@ export default function LocationFilm({ slug, chapters, trackVh }: Props) {
           style={{
             opacity: ready ? 0 : 1,
             background:
-              "radial-gradient(ellipse 90% 70% at 50% 38%, #2a2c30 0%, #17181a 45%, #0a0a0b 100%)",
+              "radial-gradient(ellipse 90% 70% at 50% 38%, #1a2545 0%, #0a1227 45%, #070c1d 100%)",
           }}
         />
         <canvas
@@ -221,7 +221,7 @@ export default function LocationFilm({ slug, chapters, trackVh }: Props) {
               <circle ref={lensRightRef} cx={50 + LENS_CX_START} cy="50" r={LENS_R_START} fill="black" />
             </mask>
           </defs>
-          <rect x="0" y="0" width="100" height="100" fill="#050505" mask={`url(#binocular-${slug})`} />
+          <rect x="0" y="0" width="100" height="100" fill="#03060f" mask={`url(#binocular-${slug})`} />
         </svg>
 
         {/* thin lens-ring + crosshair detailing, fades out once the view opens */}

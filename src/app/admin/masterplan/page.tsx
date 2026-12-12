@@ -134,7 +134,7 @@ export default function MasterplanManagementPage() {
 
   const fetchAmenities = useCallback(async () => {
     try {
-      const response = await fetch("https://api1.digitrixmedia.com/KASHEDI/api/amenities.php");
+      const response = await fetch(`https://api1.digitrixmedia.com/KASHEDI/api/amenities.php?t=${Date.now()}`, { cache: "no-store" });
       const data = await response.json();
       setAmenities(Array.isArray(data) ? data : []);
     } catch (err) {
@@ -422,7 +422,7 @@ export default function MasterplanManagementPage() {
                           points={points ?? ""}
                           fill={getPlotColor(plot.status)}
                           fillOpacity={isSelected ? 1 : 0.78}
-                          stroke={isSelected ? "#fff" : "rgba(10,10,11,0.75)"}
+                          stroke={isSelected ? "#fff" : "rgba(7, 12, 29,0.75)"}
                           strokeWidth={isSelected ? 4 : 1.5}
                           className={`adm-plot ${dim ? "is-dim" : ""} ${isSelected ? "is-selected" : ""}`}
                         >

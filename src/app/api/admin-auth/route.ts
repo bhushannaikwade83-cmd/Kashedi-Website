@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 // Proxy to Admin Auth PHP API with development fallback
 async function proxyRequest(request: Request) {
   const { searchParams } = new URL(request.url);

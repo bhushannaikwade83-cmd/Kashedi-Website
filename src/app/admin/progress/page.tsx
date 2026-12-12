@@ -13,6 +13,7 @@ interface ProgressStep {
   percent: number;
   photos: string[];
   videos: string[];
+  media?: Array<{ id: number; url: string; type: "image" | "video" }>;
 }
 
 interface FileInput {
@@ -187,6 +188,25 @@ export default function AdminProgressPage() {
       notify("error", err instanceof Error ? err.message : "Upload error");
     } finally {
       setUploadingMedia(false);
+    }
+  };
+
+  const handleDeleteMedia = async (mediaId: number) => {
+    try {
+      const response = await fetch("/api/progress?action=delete-media", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ media_id: mediaId }),
+      });
+      const data = await response.json();
+      if (!data.success) {
+        notify("error", data.error || "Failed to remove file");
+        return;
+      }
+      notify("success", "File removed");
+      fetchSteps();
+    } catch (err) {
+      notify("error", err instanceof Error ? err.message : "Error removing file");
     }
   };
 
@@ -433,22 +453,29 @@ export default function AdminProgressPage() {
                       <div key={idx} style={{
                         position: "relative",
                         paddingBottom: "100%",
-                        background: "#1a1a1a",
+                        background: "#0d152d",
                         borderRadius: 8,
                         overflow: "hidden",
                         border: "1px solid rgba(217,189,146,.2)"
                       }}>
                         <img src={url} alt="progress" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-                        <span style={{ position: "absolute", top: 2, right: 2, background: "rgba(0,0,0,.7)", color: "#d9bd92", fontSize: 10, padding: "2px 6px", borderRadius: 4 }}>
-                          📷
-                        </span>
+                        {step.media?.filter((m) => m.type !== "video")[idx] && (
+                          <button
+                            type="button"
+                            aria-label="Remove file"
+                            onClick={() => handleDeleteMedia(step.media!.filter((m) => m.type !== "video")[idx]!.id)}
+                            style={{ position: "absolute", top: 2, right: 2, background: "rgba(0,0,0,.75)", color: "#ef5350", border: 0, borderRadius: 4, width: 22, height: 22, cursor: "pointer", lineHeight: 1 }}
+                          >
+                            ×
+                          </button>
+                        )}
                       </div>
                     ))}
                     {step.videos.map((url, idx) => (
                       <div key={idx} style={{
                         position: "relative",
                         paddingBottom: "100%",
-                        background: "#1a1a1a",
+                        background: "#0d152d",
                         borderRadius: 8,
                         overflow: "hidden",
                         display: "flex",
@@ -457,9 +484,16 @@ export default function AdminProgressPage() {
                         border: "1px solid rgba(217,189,146,.2)"
                       }}>
                         <Icon name="play" size={24} />
-                        <span style={{ position: "absolute", top: 2, right: 2, background: "rgba(0,0,0,.7)", color: "#d9bd92", fontSize: 10, padding: "2px 6px", borderRadius: 4 }}>
-                          🎥
-                        </span>
+                        {step.media?.filter((m) => m.type === "video")[idx] && (
+                          <button
+                            type="button"
+                            aria-label="Remove file"
+                            onClick={() => handleDeleteMedia(step.media!.filter((m) => m.type === "video")[idx]!.id)}
+                            style={{ position: "absolute", top: 2, right: 2, background: "rgba(0,0,0,.75)", color: "#ef5350", border: 0, borderRadius: 4, width: 22, height: 22, cursor: "pointer", lineHeight: 1 }}
+                          >
+                            ×
+                          </button>
+                        )}
                       </div>
                     ))}
                   </div>

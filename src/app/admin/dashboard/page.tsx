@@ -52,8 +52,8 @@ export default function AdminDashboard() {
 
     (async () => {
       const [villas, photos, amenities, plots] = await Promise.all([
-        getJson(`${API}/villas.php`),
-        getJson(`${API}/amenity-photos-api.php`),
+        getJson(`${API}/villas.php?t=${Date.now()}`),
+        getJson(`${API}/amenity-photos-api.php?t=${Date.now()}`),
         getJson(`${API}/amenities.php`),
         getJson(`${API}/plots.php?t=${Date.now()}`),
       ]);

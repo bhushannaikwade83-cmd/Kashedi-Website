@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 // Proxy to About & Contact PHP API during development
 async function proxyRequest(request: Request) {
   const { searchParams } = new URL(request.url);

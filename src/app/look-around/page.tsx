@@ -9,11 +9,13 @@ export const metadata: Metadata = {
   description: "Explore 3S Landkraft LLP from four vantage points around the site.",
 };
 
-// Fetch locations from PHP API at build time
+// Fetch locations from the PHP API on every request
+export const dynamic = "force-dynamic";
+
 async function fetchDatabaseLocations(): Promise<LookAroundCard[]> {
   try {
     const response = await fetch("https://api1.digitrixmedia.com/KASHEDI/api/look-around-api.php?action=list", {
-      next: { revalidate: false }, // Always fetch fresh data
+      cache: "no-store", // Always fetch fresh data (revalidate:false would cache forever)
     });
     const data = await response.json();
 

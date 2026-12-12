@@ -169,8 +169,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to bottom, rgba(10, 10, 11, 0.75) 0%, transparent 26%, transparent 46%, rgba(10, 10, 11, 0.9) 88%, var(--bg) 100%),
-    linear-gradient(to right, rgba(10, 10, 11, 0.6), transparent 60%);
+    linear-gradient(to bottom, rgba(7, 12, 29, 0.75) 0%, transparent 26%, transparent 46%, rgba(7, 12, 29, 0.9) 88%, var(--bg) 100%),
+    linear-gradient(to right, rgba(7, 12, 29, 0.6), transparent 60%);
   pointer-events: none;
   -webkit-mask-image: radial-gradient(circle var(--lr) at var(--lx) var(--ly), rgba(0, 0, 0, 0.25) 0 80%, #000 100%);
   mask-image: radial-gradient(circle var(--lr) at var(--lx) var(--ly), rgba(0, 0, 0, 0.25) 0 80%, #000 100%);
@@ -530,7 +530,7 @@
   height: 280px;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #1a1a1a;
+  background: #0d152d;
   width: 100%;
   flex-shrink: 0;
 }
@@ -557,7 +557,7 @@
 .la-card-wash {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(10, 10, 11, 0.8), transparent 55%);
+  background: linear-gradient(to top, rgba(7, 12, 29, 0.8), transparent 55%);
   pointer-events: none;
 }
 
@@ -588,7 +588,7 @@
   height: 84px;
   border: 1px solid rgba(217, 189, 146, 0.8);
   border-radius: 50%;
-  background: rgba(10, 10, 11, 0.45);
+  background: rgba(7, 12, 29, 0.45);
   backdrop-filter: blur(8px);
   color: var(--la-gold);
   font-family: var(--la-sans);
@@ -874,7 +874,7 @@
   width: 90vw;
   max-width: 900px;
   max-height: 90vh;
-  background: #0a0a0a;
+  background: #070c1d;
   border-radius: 8px;
   overflow: auto;
   display: flex;

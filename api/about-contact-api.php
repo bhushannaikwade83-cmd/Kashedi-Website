@@ -109,6 +109,31 @@ try {
     sendResponse(['success' => true, 'message' => 'Block deleted']);
   }
 
+  if ($action === 'about-upload-photo') {
+    // POST: { photo: "data:image/...;base64,..." } -> saves a file, returns its public URL
+    $data = json_decode(file_get_contents('php://input'), true);
+    $photo = $data['photo'] ?? '';
+
+    if (!preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,/', $photo, $m)) {
+      sendResponse(['success' => false, 'error' => 'Invalid image'], 400);
+    }
+    $bytes = base64_decode(preg_replace('/^data:image\/\w+;base64,/', '', $photo), true);
+    if ($bytes === false || strlen($bytes) > 5 * 1024 * 1024) {
+      sendResponse(['success' => false, 'error' => 'Image is invalid or too large'], 400);
+    }
+
+    $dir = UPLOAD_DIR . 'about';
+    if (!is_dir($dir)) {
+      mkdir($dir, 0755, true);
+    }
+    $filename = 'person_' . time() . rand(1000, 9999) . '.' . ($m[1] === 'jpeg' ? 'jpg' : $m[1]);
+    if (file_put_contents($dir . '/' . $filename, $bytes) === false) {
+      throw new Exception('Could not save image on the server');
+    }
+
+    sendResponse(['success' => true, 'url' => UPLOAD_URL . 'about/' . $filename]);
+  }
+
   if ($action === 'about-add-person') {
     // POST: Add team member
     $data = json_decode(file_get_contents('php://input'), true);

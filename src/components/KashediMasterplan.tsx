@@ -152,7 +152,7 @@ export default function KashediMasterplan() {
         </g>
       </svg>
 
-      <div className="absolute bottom-3 left-3 flex items-center gap-4 rounded-md bg-black/60 backdrop-blur px-3 py-2 text-[11px] text-gray-200">
+      <div className="absolute bottom-3 left-3 flex items-center gap-4 rounded-md bg-[#03060f]/60 backdrop-blur px-3 py-2 text-[11px] text-gray-200">
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-3 h-3 rounded-sm" style={{ background: CLUSTER_FILL.red }} />
           Plot
@@ -169,11 +169,11 @@ export default function KashediMasterplan() {
 
       {active && (
         <div
-          className="fixed md:absolute inset-0 z-50 md:z-30 flex items-center justify-center bg-black/70 p-4 md:p-6 overflow-y-auto"
+          className="fixed md:absolute inset-0 z-50 md:z-30 flex items-center justify-center bg-[#03060f]/70 p-4 md:p-6 overflow-y-auto"
           onClick={() => setActive(null)}
         >
           <div
-            className="w-full max-w-sm my-auto rounded-lg bg-[#121212] border border-bronze/30 p-6 relative"
+            className="w-full max-w-sm my-auto rounded-lg bg-[#0a1226] border border-bronze/30 p-6 relative"
             onClick={(e) => e.stopPropagation()}
           >
             <button

@@ -9,9 +9,8 @@ export type EnquiryPayload = {
   interest?: string;
 };
 
-// Placeholder handler — validates shape and returns 200 so the form works
-// end-to-end. Wire this up to a real CRM/email/notification backend before
-// launch; nothing is persisted or sent yet.
+// Validates the enquiry and stores it through the PHP API, where the admin
+// panel's Enquiries page reads it.
 export async function POST(req: NextRequest) {
   let body: Partial<EnquiryPayload>;
   try {
@@ -27,8 +26,26 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // TODO: forward `body` to the real enquiry backend (CRM / email / webhook).
-  console.log("[enquiry:placeholder]", body);
-
-  return NextResponse.json({ ok: true });
+  try {
+    const response = await fetch(
+      "https://api1.digitrixmedia.com/KASHEDI/api/admin-content-api.php?action=enquiry-create",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        cache: "no-store",
+      }
+    );
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      return NextResponse.json({ ok: false, error: data.error || "Could not save your enquiry" }, { status: 502 });
+    }
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Enquiry save failed:", error);
+    return NextResponse.json(
+      { ok: false, error: "Could not send your enquiry right now. Please try again." },
+      { status: 502 }
+    );
+  }
 }

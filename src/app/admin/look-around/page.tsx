@@ -177,33 +177,48 @@ export default function LookAroundAdminPage() {
           notify("error", "Location created but image upload failed");
         }
       } else if (editing) {
-        // Update location
-        const payload = {
-          ...formData,
-          id: editing.id,
-        };
+        // Replace the photo first, if a new one was chosen
+        let editedImage = formData.still_image;
+        if (createImageFile) {
+          const fd = new FormData();
+          fd.append("image", createImageFile);
+          fd.append("display_order", "0");
+          fd.append("location_id", String(editing.id));
+          const uploadRes = await fetch("https://api1.digitrixmedia.com/KASHEDI/api/look-around-api.php?action=upload-image", {
+            method: "POST",
+            body: fd,
+          });
+          const uploadJson = await uploadRes.json();
+          if (!uploadJson.success) {
+            notify("error", uploadJson.error || "Photo upload failed");
+            setUploadingImage(false);
+            return;
+          }
+          editedImage = uploadJson.image_url;
+        }
 
         const updateUrl = "https://api1.digitrixmedia.com/KASHEDI/api/look-around-api.php?action=update";
         const updateResponse = await fetch(updateUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ ...formData, still_image: editedImage, id: editing.id }),
         });
 
         const updateData = await updateResponse.json();
         if (!updateData.success) {
-          console.error("Error updating location:", updateData.error);
+          notify("error", updateData.error || "Could not save changes");
           setUploadingImage(false);
           return;
         }
+        notify("success", "Location updated.");
       }
-
       setFormData({ name: "", tagline: "", description: "", still_image: "" });
       setCreateImageFile(null);
       setEditing(null);
       fetchLocations();
     } catch (error) {
       console.error("Error saving location:", error);
+      notify("error", error instanceof Error ? error.message : "Could not save location");
     } finally {
       setUploadingImage(false);
     }
