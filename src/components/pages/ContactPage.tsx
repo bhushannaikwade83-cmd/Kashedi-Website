@@ -16,8 +16,11 @@ interface ContactData {
   whatsapp: string;
   email: string;
   address: string;
+  map_link?: string;
   hours: string;
 }
+
+const DEFAULT_MAP_LINK = "https://maps.google.com/maps?q=Poojan+Technologies,+Shanti+shopping+center,+Mira+Road+East,+Thane+401107&ftid=0x3be7b11cc7c40a2d:0x54cb82e40bdeb84f";
 
 export default function ContactPage() {
   const [contact, setContact] = useState<ContactData | null>(null);
@@ -54,7 +57,13 @@ export default function ContactPage() {
       href: `https://wa.me/${digits(contact.whatsapp).replace("+", "")}`,
     },
     { icon: "mail", label: "Email", value: contact.email, href: `mailto:${contact.email}` },
-    { icon: "pin", label: "Location", value: contact.address },
+    {
+      icon: "pin",
+      label: "Location",
+      value: contact.address,
+      // the link saved in the admin panel; until one is saved, the office link below
+      href: contact.map_link?.trim() || DEFAULT_MAP_LINK,
+    },
     { icon: "calendar", label: "Hours", value: contact.hours },
   ].filter((way) => way.value.trim() !== "") as Array<{ icon: IconName; label: string; value: string; href?: string }>;
 

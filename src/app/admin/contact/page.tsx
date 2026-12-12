@@ -13,6 +13,7 @@ interface ContactData {
   email: string;
   address: string;
   hours: string;
+  map_link: string;
 }
 
 export default function AdminContactPage() {
@@ -109,6 +110,10 @@ export default function AdminContactPage() {
                 <strong>Address:</strong>
                 <p>{contact.address || "—"}</p>
               </div>
+              <div style={{ marginBottom: 12 }}>
+                <strong>Google Maps link:</strong>
+                <p style={{ wordBreak: "break-all" }}>{contact.map_link || "— (the address is searched on Google Maps)"}</p>
+              </div>
               <div>
                 <strong>Hours:</strong>
                 <p>{contact.hours || "—"}</p>
@@ -189,6 +194,18 @@ export default function AdminContactPage() {
                 placeholder="Full address"
                 rows={3}
               />
+            </label>
+
+            <label className="adm-field is-wide">
+              <span>Google Maps link</span>
+              <input
+                type="url"
+                className="adm-input"
+                value={contact.map_link ?? ""}
+                onChange={(e) => setContact({ ...contact, map_link: e.target.value })}
+                placeholder="https://maps.app.goo.gl/…  (Share → Copy link on Google Maps)"
+              />
+              <small className="adm-hint">Opens when visitors click the Location on the Contact page. Search the office on Google Maps, open its place page, then Share → Copy link. Do not copy a link from the Directions screen, it opens as a route.</small>
             </label>
 
             <label className="adm-field is-wide">

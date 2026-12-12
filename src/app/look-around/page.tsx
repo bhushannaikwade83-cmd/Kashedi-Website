@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { lookAroundLocations } from "@/data/lookAround";
+import { pickViews, withViews } from "@/lib/lookAroundApi";
 import { LookAroundHub, type LookAroundCard } from "./LookAroundHub";
 
 export const metadata: Metadata = {
@@ -20,14 +21,16 @@ async function fetchDatabaseLocations(): Promise<LookAroundCard[]> {
     const data = await response.json();
 
     if (data.success && Array.isArray(data.data)) {
+      const withImages = await withViews(data.data);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return data.data.map((loc: Record<string, any>) => ({
+      return withImages.map((loc: Record<string, any>) => ({
         slug: loc.slug,
         name: loc.name,
         kicker: loc.kicker,
         tagline: loc.tagline,
         stillImage: loc.still_image,
         chapters: loc.chapters,
+        viewImages: pickViews(loc.images).map((i) => i.image_url),
       }));
     }
   } catch (error) {

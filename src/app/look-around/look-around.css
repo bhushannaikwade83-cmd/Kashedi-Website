@@ -852,10 +852,13 @@
 .la-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.9);
+  background: rgba(3, 6, 15, 0.92);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5vh 0;
   z-index: 1000;
   animation: la-modal-fade-in 0.3s ease;
 }
@@ -873,10 +876,10 @@
   position: relative;
   width: 90vw;
   max-width: 900px;
-  max-height: 90vh;
+  margin: auto;
+  flex-shrink: 0;
   background: #070c1d;
   border-radius: 8px;
-  overflow: auto;
   display: flex;
   flex-direction: column;
   animation: la-modal-slide-in 0.4s ease;

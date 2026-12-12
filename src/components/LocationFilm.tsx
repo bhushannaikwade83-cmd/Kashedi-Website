@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useFrameSequence } from "@/lib/useFrameSequence";
+import { useImageSequence } from "@/lib/useImageSequence";
 import { scrollToTarget } from "@/lib/lenisStore";
 import type { Chapter } from "@/data/chapters";
 import ChapterCaption from "./ChapterCaption";
@@ -59,6 +60,9 @@ type Props = {
   /** 2-3 chapters recommended — chapter 1 carries the binocular opening beat,
    *  the last chapter carries the closing "back to Look Around" CTA. */
   chapters: Chapter[];
+  /** When given (e.g. the 3 photos uploaded in the admin panel), the film is built from
+   *  these images instead of a pre-rendered frame sequence. */
+  images?: string[];
   /** scroll track height in vh — defaults to chapters.length * 120, matching
    *  the homepage film's per-chapter pacing */
   trackVh?: number;
@@ -67,7 +71,7 @@ type Props = {
 /** A multi-chapter GSAP scroll film for one "Look Around" location —
  *  structurally like the homepage's CinematicFilm, but a separate component
  *  so the homepage film is never touched by Look Around changes. */
-export default function LocationFilm({ slug, chapters, trackVh }: Props) {
+export default function LocationFilm({ slug, chapters, images, trackVh }: Props) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const captionRefs = useRef<Map<string, HTMLDivElement>>(new Map());
@@ -76,16 +80,31 @@ export default function LocationFilm({ slug, chapters, trackVh }: Props) {
   const lensRightRef = useRef<SVGCircleElement | null>(null);
   const binocularUiRef = useRef<HTMLDivElement | null>(null);
   const [framesBasePath, setFramesBasePath] = useState<string | null>(null);
-  const { ready, draw } = useFrameSequence(framesBasePath);
+  const frameSeq = useFrameSequence(images?.length ? null : framesBasePath);
+  const imageSeq = useImageSequence(images?.length ? images : null);
+  const { ready, draw } = images?.length ? imageSeq : frameSeq;
   const [reducedMotion, setReducedMotion] = useState(false);
   const [checkedMotion, setCheckedMotion] = useState(false);
 
   const resolvedTrackVh = trackVh ?? chapters.length * 120;
   const binocularEnd = useMemo(() => Math.max(0.1, chapters[0].end * 0.6), [chapters]);
 
+  const photoFilm = !!images?.length;
   const capWindows = useMemo(
-    () => new Map(chapters.map((c, i) => [c.id, captionWindow(i, chapters.length, c.start, c.end)])),
-    [chapters]
+    () =>
+      new Map(
+        chapters.map((c, i) => {
+          const w = captionWindow(i, chapters.length, c.start, c.end);
+          // Photo-built films: the opening caption waits until the lenses have opened, then
+          // appears at full strength instead of half-faded over the lens edges.
+          if (photoFilm && i === 0) {
+            w.inStart = binocularEnd * 0.55;
+            w.inEnd = binocularEnd * 0.95;
+          }
+          return [c.id, w] as const;
+        })
+      ),
+    [chapters, photoFilm, binocularEnd]
   );
 
   useEffect(() => {
@@ -198,6 +217,13 @@ export default function LocationFilm({ slug, chapters, trackVh }: Props) {
         />
         <div className="vignette" />
         <div className="grain" />
+        {/* readability scrim behind the captions on photo-built films */}
+        {photoFilm && (
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[65vh]"
+            style={{ background: "linear-gradient(to top, rgba(3,6,15,0.88) 0%, rgba(3,6,15,0.6) 40%, transparent 100%)" }}
+          />
+        )}
 
         {/* binocular-lens opening beat: two circular "lenses" that open into
             the full view early in chapter 1 — the villa-balcony viewpoint
@@ -253,6 +279,7 @@ export default function LocationFilm({ slug, chapters, trackVh }: Props) {
             headline={c.headline}
             body={c.body || undefined}
             as={i === 0 ? "h1" : "h2"}
+            legible={photoFilm}
             cta={i === chapters.length - 1 ? { label: "Back to Look Around", onClick: backToLookAround } : undefined}
           />
         ))}

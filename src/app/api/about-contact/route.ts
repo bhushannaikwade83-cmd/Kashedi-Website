@@ -61,6 +61,7 @@ async function proxyRequest(request: Request) {
           whatsapp: "",
           email: "",
           address: "",
+          map_link: "",
           hours: "",
         },
       });

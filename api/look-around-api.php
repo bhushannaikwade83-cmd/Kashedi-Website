@@ -20,9 +20,20 @@ try {
         $locations = [];
         if ($result) {
             while ($row = $result->fetch_assoc()) {
+                $row['images'] = [];
                 $locations[] = $row;
             }
         }
+        // Attach the three "views" (display_order 1-3) used to build each scroll film
+        $viewRes = $db->query("SELECT id, location_id, image_url, display_order FROM look_around_location_images WHERE display_order BETWEEN 1 AND 3 ORDER BY location_id, display_order");
+        $byLocation = [];
+        while ($viewRes && ($v = $viewRes->fetch_assoc())) {
+            $byLocation[$v['location_id']][] = $v;
+        }
+        foreach ($locations as &$loc) {
+            $loc['images'] = $byLocation[$loc['id']] ?? [];
+        }
+        unset($loc);
         error_log("API: Query returned " . count($locations) . " locations. Query: " . $query);
         sendResponse(['success' => true, 'data' => $locations, 'debug' => ['query' => $query, 'count' => count($locations)]]);
     }
@@ -205,6 +216,64 @@ try {
         } else {
             sendResponse(['error' => 'Failed to upload image'], 400);
         }
+    }
+
+    if ($method === 'POST' && $action === 'set-views') {
+        // Save/replace the three views (view_1, view_2, view_3) that drive a location's scroll film.
+        $location_id = (int)($_POST['location_id'] ?? 0);
+        if (!$location_id) {
+            sendResponse(['error' => 'Location ID is required'], 400);
+        }
+
+        $uploadPath = UPLOAD_DIR . 'look-around/';
+        if (!is_dir($uploadPath)) {
+            mkdir($uploadPath, 0755, true);
+        }
+
+        $allowed = ['jpg', 'jpeg', 'png', 'webp'];
+        $saved = 0;
+        for ($n = 1; $n <= 3; $n++) {
+            $key = 'view_' . $n;
+            if (!isset($_FILES[$key]) || $_FILES[$key]['error'] === UPLOAD_ERR_NO_FILE) continue;
+            if ($_FILES[$key]['error'] !== UPLOAD_ERR_OK) {
+                sendResponse(['error' => 'Upload failed for view ' . $n . ' (file too large?)'], 400);
+            }
+            $ext = strtolower(pathinfo($_FILES[$key]['name'], PATHINFO_EXTENSION));
+            if (!in_array($ext, $allowed, true) || !@getimagesize($_FILES[$key]['tmp_name'])) {
+                sendResponse(['error' => 'View ' . $n . ' must be a JPG, PNG or WebP image'], 400);
+            }
+
+            $filename = 'view' . $n . '_' . $location_id . '_' . time() . rand(100, 999) . '.' . $ext;
+            if (!move_uploaded_file($_FILES[$key]['tmp_name'], $uploadPath . $filename)) {
+                sendResponse(['error' => 'Failed to save view ' . $n], 500);
+            }
+            $imageUrl = UPLOAD_URL . 'look-around/' . $filename;
+
+            // remove the previous image in this slot
+            $old = $db->query("SELECT id, image_url FROM look_around_location_images WHERE location_id = $location_id AND display_order = $n");
+            while ($old && ($o = $old->fetch_assoc())) {
+                $oldFile = $uploadPath . basename($o['image_url']);
+                if (is_file($oldFile)) @unlink($oldFile);
+                $db->query("DELETE FROM look_around_location_images WHERE id = " . (int)$o['id']);
+            }
+
+            $stmt = $db->prepare("INSERT INTO look_around_location_images (location_id, image_url, display_order) VALUES (?, ?, ?)");
+            $stmt->bind_param("isi", $location_id, $imageUrl, $n);
+            $stmt->execute();
+            $saved++;
+
+            if ($n === 1) {
+                $stmt = $db->prepare("UPDATE look_around_locations SET still_image = ? WHERE id = ?");
+                $stmt->bind_param("si", $imageUrl, $location_id);
+                $stmt->execute();
+            }
+        }
+
+        $views = [];
+        $res = $db->query("SELECT id, image_url, display_order FROM look_around_location_images WHERE location_id = $location_id AND display_order BETWEEN 1 AND 3 ORDER BY display_order");
+        while ($res && ($r = $res->fetch_assoc())) $views[] = $r;
+
+        sendResponse(['success' => true, 'saved' => $saved, 'images' => $views]);
     }
 
     sendResponse(['error' => 'Invalid action or method'], 400);

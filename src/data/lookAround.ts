@@ -67,6 +67,17 @@ function placeholderChapters(name: string): Chapter[] {
   ];
 }
 
+/** Three-chapter storyline for a location whose film is built from 3 uploaded photos. */
+export function chaptersForViews(name: string, kicker: string, tagline: string, description = ""): Chapter[] {
+  const base = { videoPrompt: "", negativePrompt: "" };
+  const blurb = description.length > 150 ? description.slice(0, 147).trimEnd() + "…" : description;
+  return [
+    { id: "view-1", title: "The Balcony View", kicker: kicker || "3S Landkraft LLP", headline: name, body: tagline || "Seen from the villa balcony.", start: 0, end: 0.329, ...base },
+    { id: "view-2", title: "Approach", kicker: name, headline: "Take it in", body: blurb, start: 0.329, end: 0.658, ...base },
+    { id: "view-3", title: "Arrival", kicker: name, headline: "A closer look", body: "", start: 0.658, end: 1, ...base },
+  ];
+}
+
 export const lookAroundLocations: LookAroundLocation[] = [
   {
     slug: "pratapgad-fort",

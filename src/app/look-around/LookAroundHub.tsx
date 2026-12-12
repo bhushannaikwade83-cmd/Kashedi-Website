@@ -2,6 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { lookAroundLocations } from "@/data/lookAround";
+
+// Vantage points that have a scroll-driven binocular film page.
+const FILM_SLUGS = new Set(lookAroundLocations.map((l) => l.slug));
 import {
   useEffect,
   useRef,
@@ -20,6 +24,8 @@ export type LookAroundCard = {
   tagline: string;
   stillImage: string;
   chapters: number;
+  /** the 3 photos (from the admin panel) that build this place's scroll film */
+  viewImages?: string[];
 };
 
 const ROTATE_MS = 6500;
@@ -382,7 +388,7 @@ export function LookAroundHub({ locations: builtIn }: { locations: LookAroundCar
 
       {/* Modal */}
       {modalOpen && modalLocation && (
-        <div className="la-modal-overlay" onClick={closeModal}>
+        <div className="la-modal-overlay" data-lenis-prevent onClick={closeModal}>
           <div className="la-modal" onClick={(e) => e.stopPropagation()}>
             <button className="la-modal-close" onClick={closeModal} aria-label="Close">
               ✕
@@ -422,14 +428,9 @@ function LocationCard({
   wide?: boolean;
   onCardClick?: (loc: LookAroundCard) => void;
 }) {
-  return (
-    <button
-      onClick={() => onCardClick?.(loc)}
-      className={`la-card ${wide ? "la-card-wide" : ""}`}
-      onPointerMove={movePointer}
-      onPointerLeave={leavePointer}
-      type="button"
-    >
+  const hasFilm = FILM_SLUGS.has(loc.slug) || (loc.viewImages?.length ?? 0) >= 3;
+  const content = (
+    <>
       <div className="la-card-media">
         {loc.stillImage && (
           <Image
@@ -449,7 +450,7 @@ function LocationCard({
         <h3 className="la-card-name">{loc.name}</h3>
         <p className="la-card-text">{loc.tagline}</p>
         <div className="la-card-foot">
-          {number === 1 && (
+          {(number === 1 || hasFilm) && (
             <span className="la-card-go">
               Begin the view <Arrow />
             </span>
@@ -457,6 +458,33 @@ function LocationCard({
         </div>
       </div>
       <span className="la-card-glow" aria-hidden="true" />
+    </>
+  );
+
+  // Cards open the scroll-driven binocular view; locations without a film fall back to a preview.
+  if (hasFilm) {
+    return (
+      <Link
+        href={`/look-around/${loc.slug}`}
+        className={`la-card ${wide ? "la-card-wide" : ""}`}
+        style={{ display: "block", textAlign: "inherit", textDecoration: "none", color: "inherit" }}
+        onPointerMove={movePointer}
+        onPointerLeave={leavePointer}
+      >
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <button
+      onClick={() => onCardClick?.(loc)}
+      className={`la-card ${wide ? "la-card-wide" : ""}`}
+      onPointerMove={movePointer}
+      onPointerLeave={leavePointer}
+      type="button"
+    >
+      {content}
     </button>
   );
 }

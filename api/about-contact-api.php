@@ -10,6 +10,15 @@ $method = $_SERVER['REQUEST_METHOD'];
 try {
   $db = Database::getInstance()->getConnection();
 
+  // Make sure the contact table has a map_link column (added automatically the first time).
+  if (strpos($action, 'contact-') === 0) {
+    $col = $db->query("SHOW COLUMNS FROM contact_settings LIKE 'map_link'");
+    if ($col && $col->num_rows === 0) {
+      $db->query("ALTER TABLE contact_settings ADD COLUMN map_link VARCHAR(500) DEFAULT ''");
+      $db->query("UPDATE contact_settings SET map_link = 'https://maps.google.com/maps?q=Poojan+Technologies,+Shanti+shopping+center,+Mira+Road+East,+Thane+401107&ftid=0x3be7b11cc7c40a2d:0x54cb82e40bdeb84f' WHERE map_link = '' OR map_link IS NULL");
+    }
+  }
+
   // ===== ABOUT ENDPOINTS =====
 
   if ($action === 'about-list') {
@@ -193,7 +202,7 @@ try {
 
   if ($action === 'contact-list') {
     // GET: Get contact page content
-    $contact = $db->query("SELECT heading, intro, phone, whatsapp, email, address, hours FROM contact_settings LIMIT 1")->fetch_assoc();
+    $contact = $db->query("SELECT heading, intro, phone, whatsapp, email, address, hours, map_link FROM contact_settings LIMIT 1")->fetch_assoc();
 
     sendResponse([
       'success' => true,
@@ -204,7 +213,8 @@ try {
         'whatsapp' => $contact['whatsapp'] ?? '',
         'email' => $contact['email'] ?? '',
         'address' => $contact['address'] ?? '',
-        'hours' => $contact['hours'] ?? ''
+        'hours' => $contact['hours'] ?? '',
+        'map_link' => $contact['map_link'] ?? ''
       ]
     ]);
   }
@@ -220,9 +230,10 @@ try {
     $email = $data['email'] ?? '';
     $address = $data['address'] ?? '';
     $hours = $data['hours'] ?? '';
+    $mapLink = trim($data['map_link'] ?? '');
 
-    $stmt = $db->prepare("UPDATE contact_settings SET heading = ?, intro = ?, phone = ?, whatsapp = ?, email = ?, address = ?, hours = ? LIMIT 1");
-    $stmt->bind_param("sssssss", $heading, $intro, $phone, $whatsapp, $email, $address, $hours);
+    $stmt = $db->prepare("UPDATE contact_settings SET heading = ?, intro = ?, phone = ?, whatsapp = ?, email = ?, address = ?, hours = ?, map_link = ? LIMIT 1");
+    $stmt->bind_param("ssssssss", $heading, $intro, $phone, $whatsapp, $email, $address, $hours, $mapLink);
 
     if (!$stmt->execute()) {
       throw new Exception("Failed to update contact: " . $stmt->error);
