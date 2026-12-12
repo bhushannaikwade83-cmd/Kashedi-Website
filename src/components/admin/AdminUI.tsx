@@ -140,12 +140,15 @@ export function ConfirmDialog({
 /** Click-or-drop area for choosing image files. */
 export function Dropzone({
   multiple = false,
+  allowVideo = false,
   disabled = false,
   title,
   hint,
   onFiles,
 }: {
   multiple?: boolean;
+  /** also accept video files */
+  allowVideo?: boolean;
   disabled?: boolean;
   title: string;
   hint: string;
@@ -155,7 +158,9 @@ export function Dropzone({
   const [over, setOver] = useState(false);
 
   const take = (list: FileList | null) => {
-    const files = Array.from(list ?? []).filter((file) => file.type.startsWith("image/"));
+    const files = Array.from(list ?? []).filter(
+      (file) => file.type.startsWith("image/") || (allowVideo && file.type.startsWith("video/"))
+    );
     if (files.length > 0) onFiles(files);
     if (input.current) input.current.value = "";
   };
@@ -180,7 +185,7 @@ export function Dropzone({
       <input
         ref={input}
         type="file"
-        accept="image/*"
+        accept={allowVideo ? "image/*,video/*" : "image/*"}
         multiple={multiple}
         disabled={disabled}
         onChange={(event) => take(event.target.files)}

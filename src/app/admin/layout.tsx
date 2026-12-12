@@ -17,7 +17,6 @@ const navGroups: Array<{ label: string; items: NavItem[] }> = [
       { href: "/admin/villas", label: "Villas", hint: "Manage villas", icon: "home" },
       { href: "/admin/masterplan", label: "Masterplan", hint: "Manage plots", icon: "map" },
       { href: "/admin/amenities", label: "Amenities", hint: "Upload photos", icon: "sparkle" },
-      { href: "/admin/gallery", label: "Gallery", hint: "Site images", icon: "image" },
       { href: "/admin/look-around", label: "Look Around", hint: "Manage vantage points", icon: "eye" },
     ],
   },

@@ -1,5 +1,5 @@
 <?php
-// Enquiries, Gallery and Site settings API.
+// Enquiries and Site settings API.
 // Tables are created automatically on first use, so no separate SQL step is needed.
 require_once __DIR__ . '/config.php';
 
@@ -22,13 +22,6 @@ $db->query("CREATE TABLE IF NOT EXISTS enquiries (
   preferred_contact VARCHAR(50) DEFAULT '',
   interest VARCHAR(255) DEFAULT '',
   status ENUM('new','contacted','resolved') DEFAULT 'new',
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-)");
-$db->query("CREATE TABLE IF NOT EXISTS gallery_items (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  src VARCHAR(500) NOT NULL,
-  alt VARCHAR(255) NOT NULL,
-  span ENUM('wide','tall','square') DEFAULT 'square',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )");
 $db->query("CREATE TABLE IF NOT EXISTS site_settings (
@@ -74,62 +67,6 @@ try {
     }
     $stmt = $db->prepare('UPDATE enquiries SET status = ? WHERE id = ?');
     $stmt->bind_param('si', $status, $id);
-    $stmt->execute();
-    sendResponse(['success' => true]);
-  }
-
-  // ===== GALLERY =====
-  if ($action === 'gallery-list') {
-    $rows = [];
-    $res = $db->query('SELECT id, src, alt, span, DATE(created_at) AS uploadDate FROM gallery_items ORDER BY id DESC');
-    while ($r = $res->fetch_assoc()) {
-      $r['id'] = (string)$r['id'];
-      $rows[] = $r;
-    }
-    sendResponse(['success' => true, 'data' => $rows]);
-  }
-
-  if ($action === 'gallery-add') {
-    $d = input();
-    $photo = $d['photo'] ?? '';
-    $alt = trim($d['alt'] ?? '');
-    $span = in_array($d['span'] ?? '', ['wide', 'tall', 'square'], true) ? $d['span'] : 'square';
-    if ($alt === '') {
-      sendResponse(['success' => false, 'error' => 'Description is required'], 400);
-    }
-    if (!preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,/', $photo, $m)) {
-      sendResponse(['success' => false, 'error' => 'Invalid image'], 400);
-    }
-    $bytes = base64_decode(preg_replace('/^data:image\/\w+;base64,/', '', $photo), true);
-    if ($bytes === false || strlen($bytes) > 8 * 1024 * 1024) {
-      sendResponse(['success' => false, 'error' => 'Image is invalid or too large'], 400);
-    }
-    $dir = UPLOAD_DIR . 'gallery';
-    if (!is_dir($dir)) mkdir($dir, 0755, true);
-    $filename = 'g_' . time() . rand(1000, 9999) . '.' . ($m[1] === 'jpeg' ? 'jpg' : $m[1]);
-    if (file_put_contents($dir . '/' . $filename, $bytes) === false) {
-      throw new Exception('Could not save image on the server');
-    }
-    $src = UPLOAD_URL . 'gallery/' . $filename;
-    $stmt = $db->prepare('INSERT INTO gallery_items (src, alt, span) VALUES (?, ?, ?)');
-    $stmt->bind_param('sss', $src, $alt, $span);
-    $stmt->execute();
-    sendResponse(['success' => true, 'id' => (string)$db->insert_id, 'src' => $src]);
-  }
-
-  if ($action === 'gallery-delete') {
-    $d = input();
-    $id = (int)($d['id'] ?? 0);
-    $stmt = $db->prepare('SELECT src FROM gallery_items WHERE id = ?');
-    $stmt->bind_param('i', $id);
-    $stmt->execute();
-    $row = $stmt->get_result()->fetch_assoc();
-    if ($row) {
-      $file = UPLOAD_DIR . 'gallery/' . basename($row['src']);
-      if (is_file($file)) @unlink($file);
-    }
-    $stmt = $db->prepare('DELETE FROM gallery_items WHERE id = ?');
-    $stmt->bind_param('i', $id);
     $stmt->execute();
     sendResponse(['success' => true]);
   }

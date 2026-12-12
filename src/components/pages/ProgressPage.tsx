@@ -129,6 +129,16 @@ export default function ProgressPage() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  // keep the page still behind the open photo
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
   const move = (by: number) =>
     setOpen((o) => (o ? { ...o, index: (o.index + by + o.photos.length) % Math.max(1, o.photos.length) } : o));
 

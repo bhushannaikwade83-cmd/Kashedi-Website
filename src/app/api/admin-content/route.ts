@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-// Proxy to the Enquiries / Gallery / Settings PHP API.
+// Proxy to the Enquiries / Settings PHP API.
 async function proxyRequest(request: Request) {
   const { searchParams } = new URL(request.url);
   const action = searchParams.get("action") ?? "";
