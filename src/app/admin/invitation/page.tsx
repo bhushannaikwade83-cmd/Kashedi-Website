@@ -1,6 +1,7 @@
 import { PageHeader } from "@/components/admin/AdminUI";
 import Invitation from "@/components/invitation/Invitation";
 import "@/components/invitation/invitation.css";
+import FormLinkEditor from "@/components/invitation/FormLinkEditor";
 import RsvpEditor from "@/components/invitation/RsvpEditor";
 import VenueEditor from "@/components/invitation/VenueEditor";
 import { getInvitationSettings } from "@/lib/invitationSettings";
@@ -20,7 +21,8 @@ export default async function AdminInvitationPage() {
         description="The private invitation: preview it, personalise the venue and Channel Partner, and save a copy."
       />
       <VenueEditor initialVenue={venue} />
-      <RsvpEditor initialName={rsvp.name} initialPhone={rsvp.phone} initialFormUrl={formUrl} />
+      <RsvpEditor initialName={rsvp.name} initialPhone={rsvp.phone} />
+      <FormLinkEditor initialFormUrl={formUrl} />
       <Invitation initialVenue={venue} eventDate={date} eventTime={time} extraRsvp={rsvp} formUrl={formUrl} />
     </>
   );

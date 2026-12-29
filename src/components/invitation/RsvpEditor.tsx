@@ -3,23 +3,14 @@
 import { useState } from "react";
 import { useToast } from "@/components/admin/AdminUI";
 
-export default function RsvpEditor({
-  initialName,
-  initialPhone,
-  initialFormUrl,
-}: {
-  initialName: string;
-  initialPhone: string;
-  initialFormUrl: string;
-}) {
+export default function RsvpEditor({ initialName, initialPhone }: { initialName: string; initialPhone: string }) {
   const notify = useToast();
   const [name, setName] = useState(initialName);
   const [phone, setPhone] = useState(initialPhone);
-  const [formUrl, setFormUrl] = useState(initialFormUrl);
-  const [saved, setSaved] = useState({ name: initialName, phone: initialPhone, formUrl: initialFormUrl });
+  const [saved, setSaved] = useState({ name: initialName, phone: initialPhone });
   const [saving, setSaving] = useState(false);
 
-  const dirty = name.trim() !== saved.name || phone.trim() !== saved.phone || formUrl.trim() !== saved.formUrl;
+  const dirty = name.trim() !== saved.name || phone.trim() !== saved.phone;
 
   const handleSave = async () => {
     setSaving(true);
@@ -30,15 +21,13 @@ export default function RsvpEditor({
         body: JSON.stringify({
           invitationRsvpName: name.trim(),
           invitationRsvpPhone: phone.trim(),
-          invitationFormUrl: formUrl.trim(),
         }),
       });
       const data = await response.json();
       if (!data.success) throw new Error(data.error || "Failed to save RSVP contact");
-      setSaved({ name: name.trim(), phone: phone.trim(), formUrl: formUrl.trim() });
+      setSaved({ name: name.trim(), phone: phone.trim() });
       setName(name.trim());
       setPhone(phone.trim());
-      setFormUrl(formUrl.trim());
       notify("success", "RSVP contact saved. Reload the page to see it in the preview.");
     } catch (err) {
       notify("error", err instanceof Error ? err.message : "Failed to save RSVP contact");
@@ -50,12 +39,11 @@ export default function RsvpEditor({
   return (
     <div className="adm-card is-padded" style={{ marginBottom: 16 }}>
       <div className="adm-card-title">
-        <h2>RSVP contact and form</h2>
+        <h2>Second RSVP contact (optional)</h2>
       </div>
       <p className="adm-muted" style={{ marginBottom: 12 }}>
         The default RSVP contact always shows on the invitation. Fill in a second contact below it to show it as well.
-        Leave it empty to hide it. If you add a form link, the &ldquo;Fill the form&rdquo; button replaces the WhatsApp RSVP button,
-        and the button opens the link in the same tab.
+        Leave it empty to hide it.
       </p>
       <div className="adm-form-grid">
         <label className="adm-field">
@@ -78,17 +66,6 @@ export default function RsvpEditor({
             maxLength={20}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-          />
-        </label>
-        <label className="adm-field is-wide">
-          <span>RSVP form link</span>
-          <input
-            type="url"
-            className="adm-input"
-            placeholder="https://forms.example.com/your-form"
-            maxLength={500}
-            value={formUrl}
-            onChange={(e) => setFormUrl(e.target.value)}
           />
         </label>
       </div>
