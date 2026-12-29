@@ -238,7 +238,7 @@ export function Scene({ index, opening, onOpen, venue, partner, invitedBy, event
           {formUrl ? (
             <a className="inv-btn" href={formUrl}>
               <FileText aria-hidden="true" />
-              Fill up form
+              Fill the form
             </a>
           ) : (
             <a className="inv-btn" href="https://wa.me/918623973745">
@@ -267,7 +267,7 @@ export function Scene({ index, opening, onOpen, venue, partner, invitedBy, event
             {formUrl ? (
               <a className="inv-btn" href={formUrl}>
                 <FileText aria-hidden="true" />
-                Fill up form
+                Fill the form
               </a>
             ) : (
               <a className="inv-btn" href={`https://wa.me/${phoneDigits(extraRsvp.phone)}`}>

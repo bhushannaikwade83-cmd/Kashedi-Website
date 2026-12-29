@@ -54,7 +54,7 @@ export default function RsvpEditor({
       </div>
       <p className="adm-muted" style={{ marginBottom: 12 }}>
         The default RSVP contact always shows on the invitation. Fill in a second contact below it to show it as well.
-        Leave it empty to hide it. If you add a form link, the &ldquo;Fill up form&rdquo; button replaces the WhatsApp RSVP button,
+        Leave it empty to hide it. If you add a form link, the &ldquo;Fill the form&rdquo; button replaces the WhatsApp RSVP button,
         and the button opens the link in the same tab.
       </p>
       <div className="adm-form-grid">
