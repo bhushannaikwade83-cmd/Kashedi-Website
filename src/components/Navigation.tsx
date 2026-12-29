@@ -12,6 +12,7 @@ const LINKS: { label: string; href: string; anchor?: boolean }[] = [
   { label: "Amenities", href: "/amenities" },
   { label: "Look Around", href: "/look-around" },
   { label: "Progress", href: "/progress" },
+  { label: "Invitation", href: "/invitation" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];

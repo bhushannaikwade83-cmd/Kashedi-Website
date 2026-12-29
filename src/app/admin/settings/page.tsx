@@ -4,11 +4,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/fx/Icon";
 import { PageHeader, useToast } from "@/components/admin/AdminUI";
+import { DEFAULT_EVENT } from "@/lib/invitationSettings";
 
 const defaults = {
   siteName: "3S Landkraft LLP",
   adminEmail: "admin@3slandcraft.com",
   contactPhone: "+91-9876543210",
+  invitationVenue: "",
+  invitationDate: DEFAULT_EVENT.date,
+  invitationTime: DEFAULT_EVENT.time,
   maintenanceMode: false,
 };
 
@@ -30,6 +34,9 @@ export default function SettingsPage() {
           siteName: d.siteName ?? defaults.siteName,
           adminEmail: d.adminEmail ?? defaults.adminEmail,
           contactPhone: d.contactPhone ?? defaults.contactPhone,
+          invitationVenue: d.invitationVenue ?? "",
+          invitationDate: d.invitationDate ?? DEFAULT_EVENT.date,
+          invitationTime: d.invitationTime ?? DEFAULT_EVENT.time,
           maintenanceMode: d.maintenanceMode === "1",
         };
         setSettings(merged);
@@ -62,7 +69,7 @@ export default function SettingsPage() {
 
   return (
     <div className="adm-page">
-      <PageHeader eyebrow="Office" title="Settings" description="Site name, contact details and maintenance mode.">
+      <PageHeader eyebrow="Office" title="Settings" description="Site name, contact details, invitation venue, date and time, and maintenance mode.">
         <button type="button" className="adm-btn is-primary" onClick={handleSave} disabled={!changed || saving}>
           <Icon name="save" size={16} />
           Save settings
@@ -108,6 +115,35 @@ export default function SettingsPage() {
                     onChange={(e) => setSettings({ ...settings, contactPhone: e.target.value })}
                   />
                 </div>
+              </label>
+              <label className="adm-field is-wide">
+                <span>Invitation venue</span>
+                <input
+                  type="text"
+                  className="adm-input"
+                  placeholder="Venue address, Kolhapur"
+                  value={settings.invitationVenue}
+                  onChange={(e) => setSettings({ ...settings, invitationVenue: e.target.value })}
+                />
+              </label>
+              <label className="adm-field">
+                <span>Invitation event date</span>
+                <input
+                  type="date"
+                  className="adm-input"
+                  value={settings.invitationDate}
+                  onChange={(e) => setSettings({ ...settings, invitationDate: e.target.value })}
+                />
+              </label>
+              <label className="adm-field">
+                <span>Invitation event time</span>
+                <input
+                  type="text"
+                  className="adm-input"
+                  placeholder="12:00 PM"
+                  value={settings.invitationTime}
+                  onChange={(e) => setSettings({ ...settings, invitationTime: e.target.value })}
+                />
               </label>
             </div>
           </div>

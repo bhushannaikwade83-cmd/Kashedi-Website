@@ -39,6 +39,7 @@ const quickActions: Array<{ label: string; href: string; icon: IconName }> = [
   { label: "Upload amenity photo", href: "/admin/amenities", icon: "upload" },
   { label: "Update plot status", href: "/admin/masterplan", icon: "map" },
   { label: "View enquiries", href: "/admin/enquiries", icon: "mail" },
+  { label: "Invitation page", href: "/admin/invitation", icon: "sparkle" },
   { label: "Site settings", href: "/admin/settings", icon: "edit" },
   { label: "Back to site", href: "/", icon: "external" },
 ];
