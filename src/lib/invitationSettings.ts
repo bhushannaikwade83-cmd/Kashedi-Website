@@ -3,7 +3,21 @@ const SETTINGS_URL =
 
 export const DEFAULT_EVENT = { date: "2027-01-17", time: "12:00 PM" };
 
-export type InvitationSettings = { venue: string; date: string; time: string };
+export type ExtraRsvp = { name: string; phone: string };
+
+export type InvitationSettings = {
+  venue: string;
+  date: string;
+  time: string;
+  rsvp: ExtraRsvp;
+  formUrl: string;
+};
+
+// Only http(s) links are accepted, so the button cannot point at javascript: or other schemes.
+function safeUrl(value: unknown): string {
+  const url = text(value, 500);
+  return /^https?:\/\/\S+$/i.test(url) ? url : "";
+}
 
 function text(value: unknown, max = 200): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -25,7 +39,17 @@ export async function getInvitationSettings(): Promise<InvitationSettings> {
     venue: text(saved.invitationVenue),
     date,
     time: text(saved.invitationTime, 40) || DEFAULT_EVENT.time,
+    rsvp: {
+      name: text(saved.invitationRsvpName, 80),
+      phone: text(saved.invitationRsvpPhone, 20),
+    },
+    formUrl: safeUrl(saved.invitationFormUrl),
   };
+}
+
+// Digits only, with a leading "+" kept, for tel: and wa.me links.
+export function phoneDigits(phone: string): string {
+  return phone.replace(/[^\d]/g, "");
 }
 
 export function isInvitationExpired(date: string): boolean {

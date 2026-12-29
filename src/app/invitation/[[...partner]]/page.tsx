@@ -32,7 +32,7 @@ export default async function InvitationPage({
 }) {
   const { partner } = await params;
   const partnerName = partner?.[0] ? partnerNameFromSlug(partner[0]) : "";
-  const { venue, date, time } = await getInvitationSettings();
+  const { venue, date, time, rsvp, formUrl } = await getInvitationSettings();
   const fonts = (
     <>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -73,6 +73,8 @@ export default async function InvitationPage({
         invitedBy={partnerName || "3S Landkraft LLP"}
         eventDate={date}
         eventTime={time}
+        extraRsvp={rsvp}
+        formUrl={formUrl}
       />
     </>
   );

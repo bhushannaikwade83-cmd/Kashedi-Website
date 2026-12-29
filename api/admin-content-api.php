@@ -83,7 +83,7 @@ try {
 
   if ($action === 'settings-save') {
     $d = input();
-    $allowed = ['siteName', 'adminEmail', 'contactPhone', 'maintenanceMode', 'invitationVenue', 'invitationDate', 'invitationTime'];
+    $allowed = ['siteName', 'adminEmail', 'contactPhone', 'maintenanceMode', 'invitationVenue', 'invitationDate', 'invitationTime', 'invitationRsvpName', 'invitationRsvpPhone', 'invitationFormUrl'];
     $stmt = $db->prepare('INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');
     foreach ($allowed as $key) {
       if (!array_key_exists($key, $d)) continue;

@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DEFAULT_EVENT, formatEventDate, partnerSlug } from "@/lib/invitationSettings";
+import { DEFAULT_EVENT, formatEventDate, partnerSlug, phoneDigits } from "@/lib/invitationSettings";
 import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
+  FileText,
   MessageCircle,
   Pause,
   Phone,
@@ -115,7 +116,7 @@ function Filled({ name, value }) {
   );
 }
 
-export function Scene({ index, opening, onOpen, venue, partner, invitedBy, eventDate = DEFAULT_EVENT.date, eventTime = DEFAULT_EVENT.time }) {
+export function Scene({ index, opening, onOpen, venue, partner, invitedBy, eventDate = DEFAULT_EVENT.date, eventTime = DEFAULT_EVENT.time, extraRsvp, formUrl }) {
   const event = formatEventDate(eventDate);
   if (index === 0) {
     return (
@@ -234,12 +235,49 @@ export function Scene({ index, opening, onOpen, venue, partner, invitedBy, event
             <Phone aria-hidden="true" />
             Call RSVP
           </a>
-          <a className="inv-btn" href="https://wa.me/918623973745">
-            <MessageCircle aria-hidden="true" />
-            WhatsApp RSVP
-          </a>
+          {formUrl ? (
+            <a className="inv-btn" href={formUrl}>
+              <FileText aria-hidden="true" />
+              Fill up form
+            </a>
+          ) : (
+            <a className="inv-btn" href="https://wa.me/918623973745">
+              <MessageCircle aria-hidden="true" />
+              WhatsApp RSVP
+            </a>
+          )}
         </div>
       </div>
+      {extraRsvp?.phone && (
+        <div className="inv-rise" style={delay(0.95)}>
+          <p className="inv-text">
+            {extraRsvp.name && (
+              <>
+                {extraRsvp.name}
+                <br />
+              </>
+            )}
+            {extraRsvp.phone}
+          </p>
+          <div className="inv-actions">
+            <a className="inv-btn" href={`tel:+${phoneDigits(extraRsvp.phone)}`}>
+              <Phone aria-hidden="true" />
+              Call RSVP
+            </a>
+            {formUrl ? (
+              <a className="inv-btn" href={formUrl}>
+                <FileText aria-hidden="true" />
+                Fill up form
+              </a>
+            ) : (
+              <a className="inv-btn" href={`https://wa.me/${phoneDigits(extraRsvp.phone)}`}>
+                <MessageCircle aria-hidden="true" />
+                WhatsApp RSVP
+              </a>
+            )}
+          </div>
+        </div>
+      )}
       <Rule at={1} />
       <div className="inv-rise" style={delay(1.05)}>
         <p className="inv-text">
@@ -266,7 +304,7 @@ export function Scene({ index, opening, onOpen, venue, partner, invitedBy, event
   );
 }
 
-export default function Invitation({ initialVenue = "", initialPartner = "", showPersonalise = true, invitedBy = "", eventDate = DEFAULT_EVENT.date, eventTime = DEFAULT_EVENT.time }) {
+export default function Invitation({ initialVenue = "", initialPartner = "", showPersonalise = true, invitedBy = "", eventDate = DEFAULT_EVENT.date, eventTime = DEFAULT_EVENT.time, extraRsvp, formUrl }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [opening, setOpening] = useState(false);
@@ -350,7 +388,7 @@ export default function Invitation({ initialVenue = "", initialPartner = "", sho
             ))}
           </div>
           <div className="inv-scene" key={index} aria-live="polite">
-            <Scene index={index} opening={opening} onOpen={open} venue={venue} partner={partner} invitedBy={invitedBy} eventDate={eventDate} eventTime={eventTime} />
+            <Scene index={index} opening={opening} onOpen={open} venue={venue} partner={partner} invitedBy={invitedBy} eventDate={eventDate} eventTime={eventTime} extraRsvp={extraRsvp} formUrl={formUrl} />
           </div>
         </div>
 
