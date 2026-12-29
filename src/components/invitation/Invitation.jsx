@@ -235,17 +235,10 @@ export function Scene({ index, opening, onOpen, venue, partner, invitedBy, event
             <Phone aria-hidden="true" />
             Call RSVP
           </a>
-          {formUrl ? (
-            <a className="inv-btn" href={formUrl}>
-              <FileText aria-hidden="true" />
-              Fill the form
-            </a>
-          ) : (
-            <a className="inv-btn" href="https://wa.me/918623973745">
-              <MessageCircle aria-hidden="true" />
-              WhatsApp RSVP
-            </a>
-          )}
+          <a className="inv-btn" href={formUrl || "https://wa.me/918623973745"}>
+            <FileText aria-hidden="true" />
+            Fill the form
+          </a>
         </div>
       </div>
       {extraRsvp?.phone && (
@@ -264,17 +257,10 @@ export function Scene({ index, opening, onOpen, venue, partner, invitedBy, event
               <Phone aria-hidden="true" />
               Call RSVP
             </a>
-            {formUrl ? (
-              <a className="inv-btn" href={formUrl}>
-                <FileText aria-hidden="true" />
-                Fill the form
-              </a>
-            ) : (
-              <a className="inv-btn" href={`https://wa.me/${phoneDigits(extraRsvp.phone)}`}>
-                <MessageCircle aria-hidden="true" />
-                WhatsApp RSVP
-              </a>
-            )}
+            <a className="inv-btn" href={formUrl || `https://wa.me/${phoneDigits(extraRsvp.phone)}`}>
+              <FileText aria-hidden="true" />
+              Fill the form
+            </a>
           </div>
         </div>
       )}
